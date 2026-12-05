@@ -18,7 +18,9 @@ ICORE 2026 ranks conferences only. Accordingly, VenueRank Lens never displays a 
 
 TH-CPL ranks both conferences and journals as A or B. The visible badge deliberately says `TH-CPL`, and its tooltip includes `2019`, because no newer official TH-CPL edition was located when this release was prepared.
 
-On Google Scholar, the extension follows CCF's publication-scope rule: conference badges apply to full/regular papers. Findings, workshops, short papers, demos, technical briefs, summaries, and companion proceedings are deliberately not labeled as the ranked main conference.
+On supported sites, when the venue text identifies the publication track, conference badges apply to full/regular papers. Findings, workshops, short papers, demos, technical briefs, summaries, and companion proceedings are deliberately not labeled as the ranked main conference.
+
+VenueRank Lens reads publication venue fields in Google Scholar search results and author publication lists, ACM Digital Library publication entries, IEEE Xplore venue links, and DBLP citation records. Supported hosts are `scholar.google.com`, `dl.acm.org`, `ieeexplore.ieee.org`, `dblp.org`, and `dblp.uni-trier.de`. Open the extension popup to check whether the current page exposed a venue field and whether any rankings matched.
 
 ## Install
 

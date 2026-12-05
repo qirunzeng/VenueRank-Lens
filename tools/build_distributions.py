@@ -21,6 +21,7 @@ CHROMIUM_FILES = (
     Path("WebExtension/content.css"),
     Path("WebExtension/popup.html"),
     Path("WebExtension/popup.css"),
+    Path("WebExtension/popup.js"),
     Path("WebExtension/icons/icon-16.png"),
     Path("WebExtension/icons/icon-32.png"),
     Path("WebExtension/icons/icon-48.png"),

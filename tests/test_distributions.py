@@ -20,6 +20,7 @@ class DistributionTests(unittest.TestCase):
         self.temporary_directory = tempfile.TemporaryDirectory()
         self.output = Path(self.temporary_directory.name)
         self.artifacts = BUILD_DISTRIBUTIONS.build(self.output)
+        self.version = BUILD_DISTRIBUTIONS.manifest()["version"]
 
     def tearDown(self):
         self.temporary_directory.cleanup()
@@ -28,17 +29,20 @@ class DistributionTests(unittest.TestCase):
         archives = [path for path in self.artifacts if path.suffix == ".zip"]
         self.assertEqual(
             {path.name for path in archives},
-            {"venuerank-lens-chrome-1.2.0.zip", "venuerank-lens-edge-1.2.0.zip"},
+            {f"venuerank-lens-chrome-{self.version}.zip", f"venuerank-lens-edge-{self.version}.zip"},
         )
         for archive_path in archives:
             with zipfile.ZipFile(archive_path) as archive:
                 self.assertIn("manifest.json", archive.namelist())
                 self.assertIn("WebExtension/popup.html", archive.namelist())
+                self.assertIn("WebExtension/popup.js", archive.namelist())
                 self.assertIn("WebExtension/core_catalog.js", archive.namelist())
                 self.assertIn("WebExtension/th_catalog.js", archive.namelist())
                 package = json.loads(archive.read("manifest.json"))
                 self.assertEqual(package["manifest_version"], 3)
                 self.assertEqual(package["name"], "VenueRank Lens")
+                self.assertEqual(package["version"], self.version)
+                self.assertEqual(package["permissions"], ["activeTab"])
                 self.assertEqual(
                     package["action"]["default_popup"], "WebExtension/popup.html"
                 )
@@ -46,7 +50,7 @@ class DistributionTests(unittest.TestCase):
     def test_userscript_is_self_contained_and_updateable(self):
         userscript = (self.output / "ccf-lens.user.js").read_text(encoding="utf-8")
         self.assertIn("// ==UserScript==", userscript)
-        self.assertIn("// @version      1.2.0", userscript)
+        self.assertIn(f"// @version      {self.version}", userscript)
         self.assertIn("// @updateURL    https://raw.githubusercontent.com/", userscript)
         self.assertNotIn("// @require", userscript)
         self.assertIn("GM_registerMenuCommand", userscript)

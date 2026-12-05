@@ -201,3 +201,41 @@ for (const venue of [
     assert.equal(api.findThScholarMatches(venue).length, 0);
   });
 }
+
+for (const venue of [
+  "2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPR)",
+  "Short Papers of the 2025 International Conference on Computer Vision (ICCV)",
+  "Findings of ACL (ACL)",
+  "EMNLP'2026 Findings",
+  "Companion Proceedings of the ACM Web Conference 2023, 648-658",
+  "Proceedings of Example Conference in cooperation with IEEE (CVPR)",
+  "Proceedings of the International Conference on Computer Vision Systems"
+]) {
+  test(`does not infer a main conference from ${venue}`, () => {
+    for (const scholar of [true, false]) {
+      const { ccf, core, th } = api.findRankings(venue, scholar);
+      // The last example may itself be in a catalog, but it isn't ICCV.
+      if (venue.endsWith("Vision Systems")) {
+        assert.ok([...ccf, ...core, ...th].every((entry) => entry.abbreviation !== "ICCV"));
+      } else {
+        assert.equal(ccf.length + core.length + th.length, 0);
+      }
+    }
+  });
+}
+
+test("shares vetted venue names and volume/page cleanup across sites", () => {
+  const cvpr = api.findRankings("2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition, 10–20");
+  assert.deepEqual(venueSummary(cvpr.ccf), [["CVPR", "A"]]);
+  assert.deepEqual(venueSummary(cvpr.core), [["CVPR", "A*"]]);
+  assert.deepEqual(venueSummary(cvpr.th), [["CVPR", "A"]]);
+
+  const jair = api.findRankings("Journal of Artificial Intelligence Research 88 (2), 100–120");
+  assert.deepEqual(venueSummary(jair.ccf), [["JAIR", "B"]]);
+  assert.equal(jair.core.length, 0);
+  assert.deepEqual(venueSummary(jair.th), [["JAIR", "B"]]);
+});
+
+test("preserves exact standalone workshops with bibliographic metadata", () => {
+  assert.deepEqual(venueSummary(api.findMatches("Asia-Pacific Workshop on Networking (APNet), 2025, 1–12")), [["APNet", "C"]]);
+});

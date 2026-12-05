@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>VenueRank Lens</title>
     <link rel="stylesheet" href="popup.css">
+    <script src="popup.js" defer></script>
   </head>
   <body>
     <main>
@@ -16,11 +17,12 @@
         </div>
       </header>
 
-      <p class="author">Built by <strong>Qirun Zeng</strong></p>
-      <a class="primary" href="https://github.com/qirunzeng/VenueRank-Lens" target="_blank" rel="noreferrer">
-        <span aria-hidden="true">★</span> View &amp; star on GitHub
-      </a>
+      <section class="page-status" role="status">
+        <h2 id="page-status-heading">Checking this page…</h2>
+        <p id="page-status-description"></p>
+      </section>
       <nav aria-label="Project links">
+        <a href="https://github.com/qirunzeng/VenueRank-Lens" target="_blank" rel="noreferrer">GitHub</a>
         <a href="https://github.com/qirunzeng/VenueRank-Lens/issues" target="_blank" rel="noreferrer">Report an issue</a>
         <a href="https://github.com/qirunzeng/VenueRank-Lens/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy</a>
       </nav>
