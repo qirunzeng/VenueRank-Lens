@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VenueRank Lens",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "在 Google Scholar、ACM Digital Library、IEEE Xplore 和 DBLP 页面显示 CCF 2026、ICORE 2026 与 TH-CPL 2019 等级。",
   "homepage_url": "https://github.com/qirunzeng/VenueRank-Lens",
   "permissions": ["activeTab"],

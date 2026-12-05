@@ -16,6 +16,13 @@ OFFICIAL_URL = (
 )
 
 
+# The PDF's overlapping text corrupts this cell on extraction. Verified against
+# https://www.ccf.org.cn/Academic_Evaluation/AI/
+NAME_CORRECTIONS = {
+    (57, "CVPR"): "IEEE/CVF Computer Vision and Pattern Recognition Conference",
+}
+
+
 def compact(value: str | None) -> str:
     return re.sub(r"\s+", " ", value or "").strip()
 
@@ -89,7 +96,9 @@ def extract(pdf_path: Path) -> dict:
                     if not sequence.isdigit():
                         continue
                     abbreviation = cell_text(page, cells[1])
-                    full_name = cell_text(page, cells[2])
+                    full_name = NAME_CORRECTIONS.get((page_number, abbreviation))
+                    if full_name is None:
+                        full_name = cell_text(page, cells[2])
                     publisher = cell_text(page, cells[3])
                     url = cell_text(page, cells[4], is_url=True)
                     if not full_name:

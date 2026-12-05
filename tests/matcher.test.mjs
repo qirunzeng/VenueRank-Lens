@@ -239,3 +239,10 @@ test("shares vetted venue names and volume/page cleanup across sites", () => {
 test("preserves exact standalone workshops with bibliographic metadata", () => {
   assert.deepEqual(venueSummary(api.findMatches("Asia-Pacific Workshop on Networking (APNet), 2025, 1–12")), [["APNet", "C"]]);
 });
+
+test("uses the official CCF CVPR name in ranking details", () => {
+  const name = "IEEE/CVF Computer Vision and Pattern Recognition Conference";
+  const matches = api.findMatches("CVPR");
+  assert.deepEqual(Array.from(matches, (entry) => entry.name), [name]);
+  assert.deepEqual(venueSummary(api.findMatches(name)), [["CVPR", "A"]]);
+});
