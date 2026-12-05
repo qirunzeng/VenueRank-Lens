@@ -4,12 +4,14 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   release:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -27,10 +29,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION="$(python -c 'import json; print(json.load(open("manifest.json"))["version"])')"
-          test "$GITHUB_REF_NAME" = "v$VERSION"
-          gh release create "$GITHUB_REF_NAME" \
-            "dist/venuerank-lens-chrome-$VERSION.zip" \
-            "dist/venuerank-lens-edge-$VERSION.zip" \
-            dist/ccf-lens.user.js \
-            --generate-notes
+          VERSION="$(python3 -c 'import json; print(json.load(open("manifest.json"))["version"])')"
+          tag="v$VERSION"
+          create_args=(--verify-tag)
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            create_args=(--target "$GITHUB_SHA")
+          else
+            test "$GITHUB_REF_NAME" = "$tag"
+          fi
+          assets=(
+            "dist/venuerank-lens-chrome-$VERSION.zip"
+            "dist/venuerank-lens-edge-$VERSION.zip"
+            dist/ccf-lens.user.js
+          )
+
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            if gh release create "$tag" "${assets[@]}" "${create_args[@]}" --generate-notes; then
+              exit 0
+            fi
+          fi
+
+          # The release can already exist after a manual publish or a retry.
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = false
+          existing=$(mktemp -d)
+          for asset in "${assets[@]}"; do
+            gh release download "$tag" --dir "$existing" --pattern "${asset##*/}"
+            cmp "$asset" "$existing/${asset##*/}"
+          done
+          echo "Release already exists with identical assets."

@@ -26,18 +26,20 @@
   background: Canvas;
 }
 
-.ccf-lens-summary-label {
-  padding: 0.1em 0.35em;
+.ccf-lens-chevron {
+  display: inline-block;
+  box-sizing: content-box;
+  width: 0.42em;
+  height: 0.42em;
+  margin-inline: 0.26em 0.22em;
   color: CanvasText;
-  background: Canvas;
-  border: 1px solid currentColor;
-  border-radius: 0.25em;
-  text-decoration: underline;
-  text-underline-offset: 0.13em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-0.12em) rotate(45deg);
 }
 
-.ccf-lens-details[open] > .ccf-lens-summary .ccf-lens-summary-label {
-  font-weight: 700;
+.ccf-lens-details[open] > .ccf-lens-summary .ccf-lens-chevron {
+  transform: translateY(0.12em) rotate(225deg);
 }
 
 .ccf-lens-badge {

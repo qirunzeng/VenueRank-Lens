@@ -24,6 +24,10 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(kinds, {"journal": 295, "conference": 386})
         self.assertEqual({entry["rank"] for entry in self.entries}, {"A", "B", "C"})
 
+    def test_ccf_cvpr_name_is_clean(self):
+        [entry] = [entry for entry in self.entries if entry["abbreviation"] == "CVPR"]
+        self.assertEqual(entry["name"], "IEEE/CVF Computer Vision and Pattern Recognition Conference")
+
     def test_required_fields(self):
         for entry in self.entries:
             self.assertTrue(entry["name"])

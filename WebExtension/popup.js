@@ -39,7 +39,7 @@
       show("No rankings matched", "VenueRank Lens found publication venues, but couldn’t match them to a listed ranking.");
     } else {
       const label = status.matched === 1 ? "venue" : "venues";
-      show(`${status.matched} ${label} matched`, "Open Rank details beside a badge to see the matched venue and ranking edition.");
+      show(`${status.matched} ${label} matched`, "Select the rank badges to see the matched venue and ranking edition.");
     }
   };
 

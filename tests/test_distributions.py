@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import tempfile
 import unittest
 import zipfile
@@ -36,6 +37,9 @@ class DistributionTests(unittest.TestCase):
                 self.assertIn("manifest.json", archive.namelist())
                 self.assertIn("WebExtension/popup.html", archive.namelist())
                 self.assertIn("WebExtension/popup.js", archive.namelist())
+                popup = archive.read("WebExtension/popup.html").decode()
+                for asset in re.findall(r'(?:src|href)="([^":]+)"', popup):
+                    self.assertIn(f"WebExtension/{asset}", archive.namelist())
                 self.assertIn("WebExtension/core_catalog.js", archive.namelist())
                 self.assertIn("WebExtension/th_catalog.js", archive.namelist())
                 package = json.loads(archive.read("manifest.json"))

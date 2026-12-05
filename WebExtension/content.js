@@ -277,10 +277,10 @@
         list.append(item);
       }
     }
-    const label = document.createElement("span");
-    label.className = "ccf-lens-summary-label";
-    label.textContent = "Rank details";
-    summary.append(label);
+    const chevron = document.createElement("span");
+    chevron.className = "ccf-lens-chevron";
+    chevron.setAttribute("aria-hidden", "true");
+    summary.append(chevron);
     details.append(summary, list);
     return details;
   };
