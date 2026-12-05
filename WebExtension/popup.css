@@ -5,7 +5,8 @@
 
 body {
   margin: 0;
-  min-width: 320px;
+  width: min(23rem, 100vw);
+  min-width: min(18rem, 100vw);
   color: #172033;
   background: #f8fafc;
 }
@@ -26,48 +27,62 @@ header img {
 
 h1 {
   margin: 0 0 3px;
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 
 header p,
 .privacy {
   margin: 0;
   color: #5d6677;
-  font-size: 12px;
+  font-size: 0.8125rem;
   line-height: 1.45;
 }
 
-.author {
-  margin: 18px 0 10px;
-  font-size: 13px;
+.page-status {
+  margin-block: 16px;
+  padding: 12px;
+  border: 1px solid #d9dee8;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+
+.page-status h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.page-status p {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.page-status p:empty {
+  display: none;
 }
 
 a {
   color: #2459c4;
 }
 
-.primary {
-  display: block;
-  padding: 10px 12px;
-  border-radius: 9px;
-  color: white;
-  background: #2459c4;
-  font-size: 13px;
-  font-weight: 650;
-  text-align: center;
-  text-decoration: none;
-}
-
-.primary:hover {
-  background: #1747a6;
+a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
 nav {
   display: flex;
   justify-content: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   margin: 13px 0;
-  font-size: 12px;
+  font-size: 0.8125rem;
+}
+
+nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
 }
 
 .privacy {
@@ -91,12 +106,29 @@ nav {
     color: #8db3ff;
   }
 
-  .primary {
-    color: white;
-    background: #386fd5;
-  }
-
+  .page-status,
   .privacy {
     border-color: #343a46;
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  body {
+    color: CanvasText;
+    background: Canvas;
+  }
+
+  header p,
+  .privacy {
+    color: CanvasText;
+  }
+
+  a {
+    color: LinkText;
+  }
+
+  .page-status,
+  .privacy {
+    border-color: CanvasText;
   }
 }

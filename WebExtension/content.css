@@ -1,44 +1,105 @@
-.ccf-lens-badge {
-  --ccf-lens-color: #64748b;
-  display: inline-flex;
+.ccf-lens-details {
+  display: inline-block;
+  max-width: 100%;
+  margin-inline: 0.35em;
+  vertical-align: baseline;
+  color: CanvasText;
+  font: 400 0.8125rem/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.ccf-lens-summary {
+  display: flex;
   align-items: center;
-  min-height: 1.5em;
-  margin-inline: 0.45em;
+  flex-wrap: wrap;
+  gap: 0.25em;
+  cursor: pointer;
+  list-style: none;
+}
+
+.ccf-lens-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ccf-lens-summary:focus-visible {
+  outline: 2px solid CanvasText;
+  outline-offset: 2px;
+  background: Canvas;
+}
+
+.ccf-lens-summary-label {
+  padding: 0.1em 0.35em;
+  color: CanvasText;
+  background: Canvas;
+  border: 1px solid currentColor;
+  border-radius: 0.25em;
+  text-decoration: underline;
+  text-underline-offset: 0.13em;
+}
+
+.ccf-lens-details[open] > .ccf-lens-summary .ccf-lens-summary-label {
+  font-weight: 700;
+}
+
+.ccf-lens-badge {
+  display: inline-block;
   padding: 0.08em 0.55em;
-  border: 1px solid color-mix(in srgb, var(--ccf-lens-color), white 24%);
+  border: 1px solid currentColor;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--ccf-lens-color), transparent 86%);
-  color: var(--ccf-lens-color);
-  font: 700 0.78rem/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  letter-spacing: 0.01em;
-  vertical-align: 0.08em;
+  background: var(--ccf-lens-background, Canvas);
+  color: var(--ccf-lens-color, CanvasText);
+  font-weight: 700;
   white-space: nowrap;
 }
 
-.ccf-lens-ccf-rank-a { --ccf-lens-color: #b42318; }
-.ccf-lens-ccf-rank-b { --ccf-lens-color: #b54708; }
-.ccf-lens-ccf-rank-c { --ccf-lens-color: #027a48; }
+.ccf-lens-details > .ccf-lens-rank-list {
+  position: static;
+  margin: 0.3em 0 0;
+  padding: 0.4em 0.55em 0.4em 1.7em;
+  border: 1px solid currentColor;
+  border-radius: 0.4em;
+  background: Canvas;
+  color: CanvasText;
+  list-style: disc outside;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
-.ccf-lens-core-rank-a-star { --ccf-lens-color: #6938ef; }
-.ccf-lens-core-rank-a { --ccf-lens-color: #175cd3; }
+.ccf-lens-details > .ccf-lens-rank-list > li {
+  display: list-item;
+  color: inherit;
+}
+
+.ccf-lens-ccf-rank-a { --ccf-lens-color: #9c2118; --ccf-lens-background: #fff0ee; }
+.ccf-lens-ccf-rank-b { --ccf-lens-color: #914007; --ccf-lens-background: #fff2de; }
+.ccf-lens-ccf-rank-c { --ccf-lens-color: #086043; --ccf-lens-background: #e5f7ec; }
+.ccf-lens-core-rank-a-star { --ccf-lens-color: #5724c7; --ccf-lens-background: #f1eafd; }
+.ccf-lens-core-rank-a { --ccf-lens-color: #164db4; --ccf-lens-background: #eaf2ff; }
 .ccf-lens-core-rank-b,
-.ccf-lens-core-rank-au-b { --ccf-lens-color: #087e8b; }
+.ccf-lens-core-rank-au-b { --ccf-lens-color: #08606b; --ccf-lens-background: #e4f6f7; }
 .ccf-lens-core-rank-c,
-.ccf-lens-core-rank-au-c { --ccf-lens-color: #475467; }
-
-.ccf-lens-th-rank-a { --ccf-lens-color: #7a271a; }
-.ccf-lens-th-rank-b { --ccf-lens-color: #9e165f; }
+.ccf-lens-core-rank-au-c { --ccf-lens-color: #3e495c; --ccf-lens-background: #eff2f6; }
+.ccf-lens-th-rank-a { --ccf-lens-color: #70281c; --ccf-lens-background: #fceee8; }
+.ccf-lens-th-rank-b { --ccf-lens-color: #861b55; --ccf-lens-background: #fcebf5; }
 
 @media (prefers-color-scheme: dark) {
-  .ccf-lens-ccf-rank-a { --ccf-lens-color: #f97066; }
-  .ccf-lens-ccf-rank-b { --ccf-lens-color: #fdb022; }
-  .ccf-lens-ccf-rank-c { --ccf-lens-color: #32d583; }
-  .ccf-lens-core-rank-a-star { --ccf-lens-color: #b692f6; }
-  .ccf-lens-core-rank-a { --ccf-lens-color: #84adff; }
+  .ccf-lens-details { color-scheme: dark; }
+  .ccf-lens-ccf-rank-a { --ccf-lens-color: #ffaaa2; --ccf-lens-background: #401d1d; }
+  .ccf-lens-ccf-rank-b { --ccf-lens-color: #ffc776; --ccf-lens-background: #3f290e; }
+  .ccf-lens-ccf-rank-c { --ccf-lens-color: #80e2af; --ccf-lens-background: #123629; }
+  .ccf-lens-core-rank-a-star { --ccf-lens-color: #d2b9ff; --ccf-lens-background: #30204b; }
+  .ccf-lens-core-rank-a { --ccf-lens-color: #a8c7ff; --ccf-lens-background: #1b2e50; }
   .ccf-lens-core-rank-b,
-  .ccf-lens-core-rank-au-b { --ccf-lens-color: #5fe9d0; }
+  .ccf-lens-core-rank-au-b { --ccf-lens-color: #90e3e7; --ccf-lens-background: #15363c; }
   .ccf-lens-core-rank-c,
-  .ccf-lens-core-rank-au-c { --ccf-lens-color: #d0d5dd; }
-  .ccf-lens-th-rank-a { --ccf-lens-color: #fda29b; }
-  .ccf-lens-th-rank-b { --ccf-lens-color: #f9a8d4; }
+  .ccf-lens-core-rank-au-c { --ccf-lens-color: #e0e5ef; --ccf-lens-background: #2b3241; }
+  .ccf-lens-th-rank-a { --ccf-lens-color: #ffc1b2; --ccf-lens-background: #41251f; }
+  .ccf-lens-th-rank-b { --ccf-lens-color: #ffb7dc; --ccf-lens-background: #421c36; }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .ccf-lens-details .ccf-lens-badge {
+    color: CanvasText;
+    background: Canvas;
+  }
 }

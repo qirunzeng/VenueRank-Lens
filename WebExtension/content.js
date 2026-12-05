@@ -13,19 +13,17 @@
   const abbreviationAliases = new Map([
     ["sigkdd", ["kdd"]]
   ]);
-  const scholarVenueAliases = [
-    { phrase: "advances in neural information processing systems", abbreviation: "neurips", kind: "conference" },
-    { phrase: "acm on measurement and analysis of computing systems", abbreviation: "sigmetrics", kind: "conference" },
-    { phrase: "conference on computer vision and pattern recognition", abbreviation: "cvpr", kind: "conference" },
-    { phrase: "international conference on computer vision", abbreviation: "iccv", kind: "conference" },
-    { phrase: "acm international conference on information", abbreviation: "cikm", kind: "conference" },
-    { phrase: "international symposium on theory", abbreviation: "mobihoc", kind: "conference" },
-    { phrase: "annual ieee international conference on sensing communication", abbreviation: "secon", kind: "conference" }
-  ];
-  const scholarIgnoredUppercaseTokens = new Set([
-    "acm", "cvf", "ieee", "lncs"
+  const venueAliases = new Map([
+    ["advances in neural information processing systems", "neurips"],
+    ["acm on measurement and analysis of computing systems", "sigmetrics"],
+    ["conference on computer vision and pattern recognition", "cvpr"],
+    ["international conference on computer vision", "iccv"],
+    ["international conference on data mining", "icdm"],
+    ["acm international conference on information and knowledge management", "cikm"],
+    ["acm sigkdd conference on knowledge discovery and data mining", "sigkdd"],
+    ["international symposium on theory algorithmic foundations and protocol design for mobile networks and mobile computing", "mobihoc"],
+    ["annual ieee international conference on sensing communication and networking", "secon"]
   ]);
-  const observedText = new WeakMap();
 
   const canonicalName = (value) => String(value ?? "")
     .normalize("NFKC")
@@ -78,7 +76,7 @@
   indexCatalog(thCatalog, thNameIndex, thAbbreviationIndex, true);
 
   const selectorsByHost = {
-    "scholar.google.com": [".gs_ri .gs_a", ".gsc_a_t .gs_gray"],
+    "scholar.google.com": [".gs_ri .gs_a", ".gsc_a_t .gs_gray + .gs_gray"],
     "ieeexplore.ieee.org": [".description > a[href*='/xpl/']"],
     "dblp.org": ["cite a span[itemprop='isPartOf'] > span[itemprop='name']"],
     "dblp.uni-trier.de": ["cite a span[itemprop='isPartOf'] > span[itemprop='name']"],
@@ -90,20 +88,53 @@
     entry
   ])).values()];
 
+  const cleanVenue = (text) => text
+    .normalize("NFKC")
+    .replace(/^[\s.…·]+|[\s.…·]+$/gu, "")
+    .replace(/^(?:19|20)\d{2}\s+/u, "")
+    .replace(/[,;]\s*(?:19|20)\d{2}\s*(?:[,;].*)?$/u, "")
+    .replace(/\s+\d+\s*(?:\(\d+\))?\s*,\s*\d+(?:\s*[-–—]\s*\d+)?\s*$/u, "")
+    .replace(/,\s*\d+(?:\s*[-–—]\s*\d+)?\s*$/u, "")
+    .trim();
+
+  const isSecondaryTrack = (text) =>
+    /\b(?:findings?|workshops?|short\s+papers?|demos?|technical\s+briefs?|summar(?:y|ies))\b|\bcompanion\s+proceedings\b/iu.test(text);
+
+  const venueName = (text) => canonicalName(text)
+    .replace(/^(?:of|in) the\s+/u, "")
+    .replace(/^(?:\d+(?:st|nd|rd|th)|twenty third)\s+/u, "")
+    .replace(/^ieee(?: cvf)?\s+/u, "");
+
+  const aliasMatches = (key, abbreviations) => unique(
+    (abbreviations.get(key) ?? []).filter((entry) => entry.kind === "conference")
+  );
+
   const findMatchesIn = (rawText, names, abbreviations) => {
-    const text = canonicalName(rawText);
-    const exact = names.get(text);
+    const raw = String(rawText ?? "");
+    const candidate = cleanVenue(raw);
+    const withoutQualifier = candidate.replace(/\s*\([^()]+\)\s*$/u, "").trim();
+    const exact = names.get(canonicalName(raw)) ?? names.get(canonicalName(candidate));
     if (exact?.length) return unique(exact);
 
-    const parenthetical = [...rawText.matchAll(/\(([^()]+)\)/g)].at(-1)?.[1] ?? "";
-    const candidates = [parenthetical, rawText]
-      .map(canonicalAbbreviation)
-      .filter(Boolean);
-    for (const candidate of candidates) {
-      const match = abbreviations.get(candidate.replace(/\d+$/g, ""));
-      if (match?.length) return unique(match);
+    // An acronym in parentheses is evidence only when the preceding name
+    // also identifies that venue. A different track can reuse its acronym.
+    const exactStem = names.get(canonicalName(withoutQualifier));
+    if (exactStem?.length && withoutQualifier !== candidate) {
+      const suffix = candidate.slice(withoutQualifier.length);
+      if (!isSecondaryTrack(suffix)) {
+        const suffixMatches = abbreviations.get(canonicalAbbreviation(suffix)) ?? [];
+        const corroborated = exactStem.filter((entry) => suffixMatches.includes(entry));
+        if (corroborated.length) return unique(corroborated);
+      }
     }
-    return [];
+
+    if (isSecondaryTrack(raw)) return [];
+    const alias = venueAliases.get(venueName(withoutQualifier));
+    if (alias) return aliasMatches(alias, abbreviations);
+
+    const abbreviation = canonicalAbbreviation(candidate);
+    return unique(abbreviations.get(abbreviation) ??
+      abbreviations.get(abbreviation.replace(/\d+$/g, "")) ?? []);
   };
 
   const findMatches = (rawText) => findMatchesIn(rawText, nameIndex, abbreviationIndex);
@@ -120,73 +151,31 @@
         .trim();
       if (!rawCandidate) continue;
 
-      // Parenthesized abbreviations such as "(ICDM)" and "(ICCV)" are the
-      // strongest signal, and must be checked before trimming a leading year.
-      const rawExact = findMatchesIn(rawCandidate, names, abbreviations);
-      if (rawExact.length) return rawExact;
-
-      const candidate = rawCandidate
-        .replace(/^(?:19|20)\d{2}\s+/u, "")
-        .replace(/[,;]\s*(?:19|20)\d{2}\b.*$/u, "")
-        .replace(/\s+\d+\s*(?:\([^)]*\))?\s*,\s*\d+(?:\s*[-–]\s*\d+)?\s*$/u, "")
-        .replace(/,\s*\d+(?:\s*[-–]\s*\d+)?\s*$/u, "")
-        .trim();
-
-      const exact = findMatchesIn(candidate, names, abbreviations);
+      const exact = findMatchesIn(venuePart, names, abbreviations);
       if (exact.length) return exact;
+      if (isSecondaryTrack(rawCandidate)) continue;
 
-      // CCF ranks full/regular conference papers, not colocated or secondary
-      // tracks. This check comes after exact matching because a few standalone
-      // venues whose official names contain "Workshop" are themselves listed.
-      if (/\b(?:findings?|workshops?|short\s+papers?|demos?|technical\s+briefs?|summar(?:y|ies))\b|\bcompanion\s+proceedings\b/iu.test(rawCandidate)) {
-        continue;
+      const qualified = rawCandidate.replace(
+        /\s*\(\s*(?:long paper|spotlight|highlight)\s*\)/iu, ""
+      ).replace(/^ACM\s+/u, "");
+      if (qualified !== rawCandidate) {
+        const matches = findMatchesIn(qualified, names, abbreviations);
+        if (matches.length) return matches;
       }
 
-      const leadingAbbreviation = rawCandidate.match(/^([A-Z][A-Za-z0-9-]{2,})\s*['’]?\s*\d{4}\b/u)?.[1];
-      if (leadingAbbreviation) {
-        const leadingMatch = abbreviations.get(canonicalAbbreviation(leadingAbbreviation));
-        if (leadingMatch?.length) return unique(leadingMatch);
-      }
+      if (!/(?:…|\.\.\.)/u.test(venuePart)) continue;
+      const normalized = venueName(cleanVenue(rawCandidate));
+      if (normalized.length < 20 || normalized.split(" ").length < 3) continue;
 
-      const normalized = canonicalName(candidate).replace(/^(?:of|in) the\s+/u, "");
-      const conferenceContext = /\b(?:conference|symposium|proceedings|workshop|meeting)\b/iu.test(rawCandidate);
-      // Scholar often wraps a real venue acronym in qualifiers such as
-      // "Highlight" or "Long Paper". Match only all-uppercase
-      // catalog abbreviations in conference-shaped text and explicitly reject
-      // publisher/series tokens. This prevents journal titles such as ACM
-      // SIGMETRICS Performance Evaluation Review from inheriting the rank of
-      // the SIGMETRICS conference.
-      const qualifiedAcronymContext = conferenceContext
-        || Boolean(leadingAbbreviation)
-        || /\b(?:long paper|spotlight|highlight)\b/iu.test(rawCandidate);
-      if (qualifiedAcronymContext) {
-        const abbreviationTokens = rawCandidate.match(/\b[A-Z][A-Z0-9-]{3,}\b/g) ?? [];
-        for (const token of abbreviationTokens) {
-          const key = canonicalAbbreviation(token);
-          if (scholarIgnoredUppercaseTokens.has(key)) continue;
-          const embedded = abbreviations.get(key);
-          if (embedded?.length) return unique(embedded);
-        }
-      }
-
-      // A small, explicit alias list covers Scholar's established display
-      // names without turning the matcher into unsafe general fuzzy matching.
-      for (const alias of scholarVenueAliases) {
-        if (!normalized.includes(alias.phrase)) continue;
-        const aliased = unique((abbreviations.get(alias.abbreviation) ?? [])
-          .filter((entry) => entry.kind === alias.kind));
-        if (aliased.length) return aliased;
-      }
-
-      const wordCount = normalized.split(" ").filter(Boolean).length;
-      if (normalized.length < 20 || wordCount < 3) continue;
-
-      const partial = unique(catalog.filter((entry) => {
-        if (conferenceContext && entry.kind !== "conference") return false;
-        const name = canonicalName(entry.name);
-        return name.includes(normalized) || normalized.includes(name);
-      }));
-      const distinctNames = new Set(partial.map((entry) => canonicalName(entry.name)));
+      const isPrefix = (name) => name === normalized || name.startsWith(normalized + " ");
+      const aliasEntries = [...venueAliases]
+        .filter(([name]) => isPrefix(name))
+        .flatMap(([, key]) => aliasMatches(key, abbreviations));
+      const partial = unique([
+        ...catalog.filter((entry) => isPrefix(venueName(entry.name))),
+        ...aliasEntries
+      ]);
+      const distinctNames = new Set(partial.map((entry) => venueName(entry.name)));
       if (distinctNames.size === 1) return partial;
     }
     return [];
@@ -234,10 +223,7 @@
     .replace("Australasian ", "au-")
     .toLowerCase();
 
-  const renderBadges = (venueElement, rankings) => {
-    venueElement.parentElement?.querySelectorAll(":scope > .ccf-lens-badge").forEach((badge) => badge.remove());
-    let insertionPoint = venueElement;
-
+  const renderBadges = (rankings) => {
     const groups = [
       {
         source: "ccf",
@@ -245,7 +231,7 @@
         matches: rankings.ccf,
         rankLabel: (rank) => rank,
         rankClass: (rank) => rank.toLowerCase(),
-        title: (entry) => `${entry.name} · ${entry.domain} · CCF ${entry.rank}`
+        title: (entry) => `${entry.name} · ${entry.domain} · CCF 2026 ${entry.rank}`
       },
       {
         source: "core",
@@ -265,8 +251,16 @@
       }
     ];
 
-    for (const group of groups) {
-      if (!group.matches.length) continue;
+    const matchedGroups = groups.filter((group) => group.matches.length);
+    if (!matchedGroups.length) return null;
+
+    const details = document.createElement("details");
+    details.className = "ccf-lens-details";
+    const summary = document.createElement("summary");
+    summary.className = "ccf-lens-summary";
+    const list = document.createElement("ul");
+    list.className = "ccf-lens-rank-list";
+    for (const group of matchedGroups) {
       const ranks = [...new Set(group.matches.map((entry) => entry.rank))]
         .sort((left, right) => (rankOrder.get(left) ?? 99) - (rankOrder.get(right) ?? 99));
       const badge = document.createElement("span");
@@ -276,22 +270,55 @@
         `ccf-lens-${group.source}-rank-${group.rankClass(ranks[0])}`
       ].join(" ");
       badge.textContent = `${group.label} ${ranks.map(group.rankLabel).join("/")}`;
-      badge.setAttribute("role", "note");
-      badge.title = group.matches.map(group.title).join("\n");
-      insertionPoint.after(badge);
-      insertionPoint = badge;
+      summary.append(badge);
+      for (const entry of group.matches) {
+        const item = document.createElement("li");
+        item.textContent = group.title(entry);
+        list.append(item);
+      }
     }
+    const label = document.createElement("span");
+    label.className = "ccf-lens-summary-label";
+    label.textContent = "Rank details";
+    summary.append(label);
+    details.append(summary, list);
+    return details;
   };
 
+  const venueDisplays = new Map();
+  const selectors = selectorsByHost[location.hostname] ?? [];
   const scan = () => {
-    const selectors = selectorsByHost[location.hostname] ?? [];
-    for (const element of document.querySelectorAll(selectors.join(","))) {
-      const text = element.textContent?.trim() ?? "";
-      if (!text || observedText.get(element) === text) continue;
-      observedText.set(element, text);
-      const rankings = findRankings(text, location.hostname === "scholar.google.com");
-      renderBadges(element, rankings);
+    let venues = 0;
+    let matched = 0;
+    if (!selectors.length) return { venues, matched };
+
+    const elements = new Set(document.querySelectorAll(selectors.join(",")));
+    for (const [element, display] of venueDisplays) {
+      if (elements.has(element)) continue;
+      display.badges?.remove();
+      venueDisplays.delete(element);
     }
+
+    for (const element of elements) {
+      const text = element.textContent?.trim() ?? "";
+      const anchor = element.closest("a, button, summary, [role='link'], [role='button']") ?? element;
+      let display = venueDisplays.get(element);
+      if (display?.text !== text) {
+        display?.badges?.remove();
+        const rankings = text ? findRankings(text, location.hostname === "scholar.google.com") : null;
+        display = { text, badges: rankings ? renderBadges(rankings) : null };
+        venueDisplays.set(element, display);
+      }
+      if (text) venues++;
+      if (!display.badges) continue;
+      if (display.anchor !== anchor || !display.badges.isConnected ||
+          display.badges.parentElement !== anchor.parentElement) {
+        anchor.after(display.badges);
+        display.anchor = anchor;
+      }
+      matched++;
+    }
+    return { venues, matched };
   };
 
   let scanQueued = false;
@@ -303,6 +330,13 @@
       scan();
     });
   };
+
+  const runtime = (globalThis.browser ?? globalThis.chrome)?.runtime;
+  runtime?.onMessage?.addListener((message, sender, reply) => {
+    if (message?.type === "venuerank:page-status" && sender.id === runtime.id) {
+      reply(scan());
+    }
+  });
 
   scan();
   new MutationObserver(queueScan).observe(document.documentElement, {

@@ -25,6 +25,7 @@ Highlights:
 - Uses the official TH-CPL list approved in 2019, covering both conferences and journals. The year is stated explicitly because this is not a new 2026 ranking.
 - Recognizes full venue names, common abbreviations, and safely truncated Google Scholar venue text.
 - Distinguishes full conference papers from Findings, workshops, short papers, demos, technical briefs, summaries, and companion proceedings.
+- Offers keyboard-accessible rank details and current-page status.
 - Performs all matching locally in your browser.
 - Contains no advertising, analytics, account system, or remote code.
 
@@ -36,7 +37,7 @@ Display CCF 2026, ICORE 2026, and TH-CPL 2019 ranks beside publication venues on
 
 ## Permission justification
 
-VenueRank Lens requests access only to Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP. It needs this host access to read publication venue text and insert the corresponding local CCF, CORE, and TH-CPL rank badges. No page data leaves the browser.
+VenueRank Lens uses site access for Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP to read publication venue text and insert local rank badges. The `activeTab` permission lets the popup check the current site and request a local venue count when the user opens it. No page data leaves the browser.
 
 ## Data-use declaration
 
