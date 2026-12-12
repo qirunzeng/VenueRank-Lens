@@ -15,22 +15,32 @@ struct CCFLensApp: App {
 private struct SetupView: View {
     private enum ExtensionState {
         case checking, enabled, disabled, unavailable
-
-        var status: LocalizedStringKey {
-            switch self {
-            case .checking: "正在检查 Safari 扩展状态…"
-            case .enabled: "VenueRank Lens 已在 Safari 中启用。"
-            case .disabled: "请在 Safari 设置中启用 VenueRank Lens，并允许其访问需要标注的网站。"
-            case .unavailable: "暂时无法读取扩展状态。你可以在 Safari 设置中查看。"
-            }
-        }
     }
 
     private let extensionIdentifier = "com.qirunzeng.CCFLens.Extension"
 
+    @Environment(\.locale) private var locale
     @State private var extensionState: ExtensionState = .checking
     @State private var stateRequest = UUID()
-    @State private var guidance: LocalizedStringKey?
+    @State private var showManualSteps = false
+
+    private var chinese: Bool { locale.language.languageCode?.identifier == "zh" }
+
+    private var status: String {
+        switch extensionState {
+        case .checking:
+            chinese ? "正在检查 Safari 扩展状态…" : "Checking the Safari extension…"
+        case .enabled:
+            chinese ? "扩展已启用。如果没有看到等级，请允许扩展访问该网站并刷新页面。"
+                : "The extension is on. If rankings don’t appear, allow access to the site and reload the page."
+        case .disabled:
+            chinese ? "请在 Safari 设置中启用 VenueRank Lens，并允许它访问需要标注的网站。"
+                : "Turn on VenueRank Lens in Safari Settings and allow access to the sites you use."
+        case .unavailable:
+            chinese ? "暂时无法读取扩展状态。请在 Safari 设置中查看。"
+                : "Can’t read the extension status. Check Safari Settings."
+        }
+    }
 
     var body: some View {
         ScrollView {
@@ -44,20 +54,24 @@ private struct SetupView: View {
                 Text("VenueRank Lens")
                     .font(.largeTitle.bold())
 
-                Text("在 Google Scholar、ACM Digital Library、IEEE Xplore 和 DBLP 的出版物旁显示 CCF 2026、ICORE 2026 和 TH-CPL 2019 等级。")
+                Text(chinese
+                    ? "在 Google Scholar、ACM Digital Library、IEEE Xplore 和 DBLP 上查看 CCF 2026、ICORE 2026 和 TH-CPL 2019 等级。"
+                    : "See CCF 2026, ICORE 2026, and TH-CPL 2019 rankings on Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP.")
                     .foregroundStyle(.secondary)
 
-                Text(extensionState.status)
+                Text(status)
                     .font(.body.weight(.medium))
 
-                Button(extensionState == .disabled ? "在 Safari 中启用" : "打开 Safari 扩展设置") {
+                Button(chinese ? "打开 Safari 扩展设置" : "Open Safari Extension Settings") {
                     openExtensionSettings()
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
-                if let guidance {
-                    Text(guidance)
+                if showManualSteps {
+                    Text(chinese
+                        ? "请前往 Safari → 设置 → 扩展，选择 VenueRank Lens。"
+                        : "In Safari, choose Settings → Extensions, then select VenueRank Lens.")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -82,7 +96,6 @@ private struct SetupView: View {
                 guard stateRequest == request else { return }
                 if let state, error == nil {
                     extensionState = state.isEnabled ? .enabled : .disabled
-                    if state.isEnabled { guidance = nil }
                 } else {
                     extensionState = .unavailable
                 }
@@ -91,7 +104,7 @@ private struct SetupView: View {
     }
 
     private func openExtensionSettings() {
-        guidance = nil
+        showManualSteps = false
         SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionIdentifier) { error in
             guard error != nil else { return }
             DispatchQueue.main.async {
@@ -101,7 +114,7 @@ private struct SetupView: View {
     }
 
     private func openSafariFallback() {
-        guidance = "请前往 Safari → 设置 → 扩展，查看 VenueRank Lens 的状态。"
+        showManualSteps = true
         guard let safariURL = NSWorkspace.shared.urlForApplication(
             withBundleIdentifier: "com.apple.Safari"
         ) else { return }

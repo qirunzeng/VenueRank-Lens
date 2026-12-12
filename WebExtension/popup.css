@@ -9,6 +9,7 @@ body {
   min-width: min(18rem, 100vw);
   color: #172033;
   background: #f8fafc;
+  overflow-wrap: anywhere;
 }
 
 main {
@@ -23,6 +24,16 @@ header {
 
 header img {
   border-radius: 12px;
+  flex: none;
+}
+
+header div {
+  min-width: 0;
+}
+
+header p span {
+  display: inline-block;
+  max-width: 100%;
 }
 
 h1 {
@@ -33,7 +44,7 @@ h1 {
 header p,
 .privacy {
   margin: 0;
-  color: #5d6677;
+  color: #4a5261;
   font-size: 0.8125rem;
   line-height: 1.45;
 }
@@ -49,6 +60,7 @@ header p,
 .page-status h2 {
   margin: 0;
   font-size: 1rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .page-status p {
@@ -62,7 +74,8 @@ header p,
 }
 
 a {
-  color: #2459c4;
+  color: #1b4eaf;
+  text-underline-offset: 0.15em;
 }
 
 a:focus-visible {
@@ -70,11 +83,11 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-nav {
+nav:not([hidden]) {
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 6px 12px;
   margin: 13px 0;
   font-size: 0.8125rem;
 }
@@ -83,6 +96,25 @@ nav a {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
+  min-width: 0;
+  padding-inline: 3px;
+}
+
+#supported-sites:not([hidden]) {
+  text-align: center;
+  border-bottom: 1px solid #d9dee8;
+  padding-bottom: 12px;
+}
+
+@media (max-width: 17rem) {
+  main {
+    padding: 12px;
+  }
+
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 }
 
 .privacy {
@@ -107,6 +139,7 @@ nav a {
   }
 
   .page-status,
+  #supported-sites:not([hidden]),
   .privacy {
     border-color: #343a46;
   }
@@ -128,6 +161,7 @@ nav a {
   }
 
   .page-status,
+  #supported-sites:not([hidden]),
   .privacy {
     border-color: CanvasText;
   }

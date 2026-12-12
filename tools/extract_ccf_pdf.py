@@ -16,22 +16,8 @@ OFFICIAL_URL = (
 )
 
 
-# The PDF's overlapping text corrupts this cell on extraction. Verified against
-# https://www.ccf.org.cn/Academic_Evaluation/AI/
-NAME_CORRECTIONS = {
-    (57, "CVPR"): "IEEE/CVF Computer Vision and Pattern Recognition Conference",
-}
-
-
 def compact(value: str | None) -> str:
     return re.sub(r"\s+", " ", value or "").strip()
-
-
-def cell_text(page, box, *, is_url: bool = False) -> str:
-    if box is None:
-        return ""
-    value = page.crop(box).extract_text(x_tolerance=1, y_tolerance=3) or ""
-    return re.sub(r"\s+", "", value) if is_url else compact(value)
 
 
 def extract(pdf_path: Path) -> dict:
@@ -66,9 +52,13 @@ def extract(pdf_path: Path) -> dict:
                 current_rank = rank_match.group(1)
 
             for table in page.find_tables():
-                if not table.rows:
+                # Some glyphs extend slightly into the next row. Table.extract
+                # assigns each glyph to the cell containing its center, whereas
+                # cropping cells separately includes every intersecting glyph.
+                rows = table.extract(x_tolerance=1, y_tolerance=3)
+                if not rows:
                     continue
-                header = [cell_text(page, box) for box in table.rows[0].cells]
+                header = [compact(value) for value in rows[0]]
                 if len(header) != 5:
                     continue
                 first_row_is_data = header[0].isdigit()
@@ -87,20 +77,13 @@ def extract(pdf_path: Path) -> dict:
                 if not all((current_domain, current_kind, current_rank)):
                     raise ValueError(f"Missing context on page {page_number}")
 
-                rows = table.rows if first_row_is_data else table.rows[1:]
-                for row in rows:
-                    cells = row.cells
-                    if len(cells) != 5:
+                for row in rows if first_row_is_data else rows[1:]:
+                    if len(row) != 5:
                         continue
-                    sequence = cell_text(page, cells[0])
+                    sequence, abbreviation, full_name, publisher, url = map(compact, row)
                     if not sequence.isdigit():
                         continue
-                    abbreviation = cell_text(page, cells[1])
-                    full_name = NAME_CORRECTIONS.get((page_number, abbreviation))
-                    if full_name is None:
-                        full_name = cell_text(page, cells[2])
-                    publisher = cell_text(page, cells[3])
-                    url = cell_text(page, cells[4], is_url=True)
+                    url = re.sub(r"\s+", "", url)
                     if not full_name:
                         raise ValueError(f"Missing name on page {page_number}, row {sequence}")
                     entries.append(

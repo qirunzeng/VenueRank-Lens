@@ -23,9 +23,10 @@ Highlights:
 - Uses the official seventh-edition CCF 2026 catalog.
 - Uses the official ICORE 2026 conference ranking. ICORE does not rank journals, so CORE badges appear only for conferences.
 - Uses the official TH-CPL list approved in 2019, covering both conferences and journals. The year is stated explicitly because this is not a new 2026 ranking.
-- Recognizes full venue names, common abbreviations, and safely truncated Google Scholar venue text.
-- Distinguishes full conference papers from Findings, workshops, short papers, demos, technical briefs, summaries, and companion proceedings.
-- Offers keyboard-accessible rank details and current-page status.
+- Recognizes venue names and common abbreviations and uses publication links to help resolve incomplete names.
+- Checks available track information to avoid assigning main conference ranks to Findings, workshops, short papers, demos and companion proceedings.
+- Lets you compare candidate venues when a name is ambiguous.
+- Offers keyboard-accessible details, light and dark colors, and a Chinese or English popup showing how many publication records matched.
 - Performs all matching locally in your browser.
 - Contains no advertising, analytics, account system, or remote code.
 
@@ -37,7 +38,7 @@ Display CCF 2026, ICORE 2026, and TH-CPL 2019 ranks beside publication venues on
 
 ## Permission justification
 
-VenueRank Lens uses site access for Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP to read publication venue text and insert local rank badges. The `activeTab` permission lets the popup check the current site and request a local venue count when the user opens it. No page data leaves the browser.
+VenueRank Lens uses site access for Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP to read venue names, years and publication links and insert local rank badges. The `activeTab` permission lets the popup check the current site and request local record counts when the user opens it. No page data leaves the browser.
 
 ## Data-use declaration
 

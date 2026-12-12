@@ -246,3 +246,127 @@ test("uses the official CCF CVPR name in ranking details", () => {
   assert.deepEqual(Array.from(matches, (entry) => entry.name), [name]);
   assert.deepEqual(venueSummary(api.findMatches(name)), [["CVPR", "A"]]);
 });
+
+const badges = (result) => [result.ccf, result.core, result.th]
+  .map((entries) => [...new Set(entries.map(entry => entry.rank))].join("/"));
+
+test("all catalog rows resolve by full name, primary code and conference proceedings title", () => {
+  for (const [source, catalog] of [
+    ["ccf", context.CCFLensCatalog], ["core", context.CORELensCatalog], ["th", context.THCPLLensCatalog]
+  ]) {
+    for (const entry of catalog.entries) {
+      const inputs = [entry.name, entry.abbreviation.split(/[（(]/u)[0].trim()];
+      if (entry.kind === "conference") inputs.push("Proceedings of the 42nd " + entry.name);
+      for (const input of inputs.filter(Boolean)) {
+        const result = api.findRankings(input, input.startsWith("Proceedings of the 42nd"));
+        assert.ok(result[source].includes(entry), source + " missing " + input);
+        if (!result.ambiguous) {
+          for (const group of [result.ccf, result.core, result.th]) {
+            assert.ok(group.every(e => e.kind === entry.kind), "mixed types for " + input);
+            assert.ok(new Set(group.map(e => e.rank)).size <= 1, "mixed ranks for " + input);
+            assert.ok(new Set(group.map(e => e.name)).size <= 1, "mixed venues for " + input);
+          }
+        }
+      }
+    }
+  }
+});
+
+test("Scholar profile variants and two-part citations resolve the same three rankings", () => {
+  for (const input of [
+    "Computer Vision and Pattern Recognition (CVPR), 2016",
+    "Neural Information Processing Systems (NeurIPS), 2015",
+    "A Author - ICML, 2025",
+    "Proceedings of the 42nd International Conference on Machine Learning",
+    "Proceedings of the AAAI Conference on Artificial Intelligence",
+    "SIGKDD", "KDD", "KDD’24"
+  ]) {
+    const result = api.findRankings(input, true);
+    assert.equal(result.ambiguous, false, input);
+    assert.deepEqual(badges(result), ["A", "A*", "A"], input);
+  }
+});
+
+test("a truncated Scholar suffix needs a corroborating CVF main proceedings link", () => {
+  const input = "K He - … vision and pattern recognition, 2016 - cv-foundation.org";
+  assert.deepEqual(badges(api.findRankings(input, true)), ["", "", ""]);
+  for (const href of [
+    "https://www.cv-foundation.org/openaccess/content_cvpr_2016/html/He_Example.html",
+    "https://openaccess.thecvf.com/content/CVPR2025/html/Example.html"
+  ]) assert.deepEqual(badges(api.findRankings(input, true, { href })), ["A", "A*", "A"]);
+  const href = "https://openaccess.thecvf.com/content/CVPR2025W/html/Example.html";
+  assert.deepEqual(badges(api.findRankings(input, true, { href })), ["", "", ""]);
+});
+
+test("no guesses for conflicting cross-catalog prefixes, qualifiers or secondary tracks", () => {
+  for (const input of [
+    "A Author - Proceedings of the 32nd ACM International Conference on the …, 2024 - dl.acm.org",
+    "A Author - International Conference on Mobile …, 2024 - example.org",
+    "A Author - ICML - Workshops, 2025 - example.org",
+    "A Author - Findings of the Association for Computational Linguistics - ACL, 2025 - example.org",
+    "International Conference on Machine Learning, 2025, Short Papers",
+    "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPRW)",
+    "IEEE/CVF Conference on Computer Vision and Pattern Recognition (ICCV)",
+    "CHI EA '24: Extended Abstracts of the CHI Conference on Human Factors in Computing Systems",
+    "ICML42", "IEEE", "ACL (2)", "ACL (2) 2025", "ACL (3) 2025"
+  ]) assert.deepEqual(badges(api.findRankings(input, true)), ["", "", ""], input);
+});
+
+test("ACM CHI proceedings, full tracks and validated presentation types", () => {
+  for (const input of [
+    "CHI '24: Proceedings of the 2024 CHI Conference on Human Factors in Computing Systems",
+    "Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems",
+    "ICLR (Poster) 2019", "ACL (1) 2025"
+  ]) assert.deepEqual(badges(api.findRankings(input)), ["A", "A*", "A"], input);
+  assert.deepEqual(badges(api.findRankings("ECCV (2) 2024")), ["B", "A*", "A"]);
+  for (const href of ["https://dblp.org/db/conf/acl/acl2025-2.html", "/db/conf/acl/acl2025-short.html"]) {
+    assert.deepEqual(badges(api.findRankings("ACL", false, { href })), ["", "", ""]);
+  }
+});
+
+test("DBLP journal aliases and paths never acquire conference ranks", () => {
+  for (const field of [
+    "IEEE Trans. Pattern Anal. Mach. Intell.", "IEEE Trans. Image Process.",
+    "Int. J. Comput. Vis.", "J. Mach. Learn. Res."
+  ]) assert.deepEqual(badges(api.findRankings(field)), ["A", "", "A"], field);
+  const href = "https://dblp.org/db/journals/pami/pami48.html#journals/pami/LinYHLCP26";
+  assert.deepEqual(badges(api.findRankings("IEEE Trans. Pattern Anal. Mach. Intell. 48(7)", false, { href })),
+    ["A", "", "A"]);
+  assert.deepEqual(badges(api.findRankings("TSE", false, { href })), ["", "", ""]);
+});
+
+test("homonyms need review unless a DBLP path or a full name identifies the venue", () => {
+  for (const code of ["WWW 2025", "FSE 2025", "Computational Visual Media", "TCC", "ASE"]) {
+    assert.equal(api.findRankings(code).ambiguous, true, code);
+  }
+  for (const [short, path, expected] of [
+    ["WWW", "conf/www", ["A", "A*", "A"]],
+    ["WWW", "journals/www", ["B", "", ""]],
+    ["FSE", "conf/fse", ["B", "B", "B"]],
+    ["FSE", "conf/sigsoft", ["A", "A*", "A"]],
+    ["Computational Visual Media", "journals/cvm", ["B", "", ""]],
+    ["Computational Visual Media", "conf/cvm", ["C", "", ""]]
+  ]) {
+    const result = api.findRankings(short, false, { href: "https://dblp.org/db/" + path + "/index.html" });
+    assert.equal(result.ambiguous, false);
+    assert.deepEqual(badges(result), expected, path);
+  }
+  assert.equal(api.findRankings("ACM International Conference on the Foundations of Software Engineering").ambiguous, false);
+});
+
+test("publication evidence overrides short labels and complete Scholar names", () => {
+  for (const [title, href] of [
+    ["A Author - ACL, 2025 - aclanthology.org", "https://aclanthology.org/2025.acl-short.78/"],
+    ["Annual Meeting of the Association for Computational Linguistics", "https://aclanthology.org/2025.findings-acl.10/"],
+    ["CVPR, 2025", "https://openaccess.thecvf.com/content/CVPR2025W/html/Example.html"],
+    ["ICCV", "https://openaccess.thecvf.com/content_ICCVW_2019/html/Example.html"],
+    ["ICML", "https://dblp.org/db/journals/tse/tse48.html"],
+    ["ISWC 2025", "https://dblp.org/db/conf/iswc/iswc2025.html"],
+    ["A Author - ACL, 2025, Industry Track - aclanthology.org", ""],
+    ["ICML, 2025, tutorial", ""], ["ICML, 2025, Student Abstracts", ""]
+  ]) assert.deepEqual(badges(api.findRankings(title, true, { href })), ["", "", ""], title);
+  assert.deepEqual(badges(api.findRankings("ISWC 2025", false,
+    { href: "https://dblp.org/db/conf/semweb/semweb2025.html" })), ["B", "A", "B"]);
+  assert.deepEqual(badges(api.findRankings("ACL", true,
+    { href: "https://aclanthology.org/2025.acl-long.78/" })), ["A", "A*", "A"]);
+});
