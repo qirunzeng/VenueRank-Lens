@@ -16,11 +16,13 @@ The ranking facts are extracted from the official 72-page CCF seventh-edition PD
 
 ICORE 2026 ranks conferences only. Accordingly, VenueRank Lens never displays a CORE badge for a journal. The visible `CORE` badge is a compact label for data from the official ICORE 2026 conference ranking.
 
-TH-CPL ranks both conferences and journals as A or B. The visible badge deliberately says `TH-CPL`, and its tooltip includes `2019`, because no newer official TH-CPL edition was located when this release was prepared.
+TH-CPL ranks both conferences and journals as A or B. Select a badge or press Enter or Space to see the ranking edition (including TH-CPL 2019), publication type and full venue name.
 
-On supported sites, when the venue text identifies the publication track, conference badges apply to full/regular papers. Findings, workshops, short papers, demos, technical briefs, summaries, and companion proceedings are deliberately not labeled as the ranked main conference.
+VenueRank Lens checks venue names, abbreviations and available publication links against all three catalogs. If several venues share a name, a neutral **Check venue** badge lets you compare candidates. A partial name may be left unlabeled if there is too little evidence.
 
-VenueRank Lens reads publication venue fields in Google Scholar search results and author publication lists, ACM Digital Library publication entries, IEEE Xplore venue links, and DBLP citation records. Supported hosts are `scholar.google.com`, `dl.acm.org`, `ieeexplore.ieee.org`, `dblp.org`, and `dblp.uni-trier.de`. Open the extension popup to check whether the current page exposed a venue field and whether any rankings matched.
+When the page identifies a secondary track such as Findings, short papers, demos or companion proceedings, the extension suppresses the main conference rank. A workshop with its own catalog entry can still match by name. Pages sometimes omit track information, so a venue badge alone cannot verify an individual paper's track.
+
+Supported pages include Google Scholar search results and author publications, ACM Digital Library and IEEE Xplore results and article details, and DBLP citation records. Supported hosts are `scholar.google.com`, `dl.acm.org`, `ieeexplore.ieee.org`, `dblp.org`, and `dblp.uni-trier.de`. The popup reports visible publication records checked, matched and needing review. Repeated fields within a record count once. The popup and badge controls use Chinese or English based on the browser language.
 
 ## Install
 
@@ -91,6 +93,8 @@ node --test tests/*.test.mjs
 python3 tools/build_distributions.py
 node --check dist/ccf-lens.user.js
 ```
+
+Set `VENUE_RANK_CHROME` to the path of a Chrome or Chromium executable to include the offline browser tests in the Node test run. The tests use a temporary profile and local sample pages.
 
 The distribution builder produces separate Chrome and Edge store ZIPs plus a self-contained Tampermonkey userscript in `dist/`.
 

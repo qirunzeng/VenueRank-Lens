@@ -1,201 +1,299 @@
 (() => {
   "use strict";
 
-  const ccfCatalog = globalThis.CCFLensCatalog?.entries ?? [];
-  const coreCatalog = globalThis.CORELensCatalog?.entries ?? [];
-  const thCatalog = globalThis.THCPLLensCatalog?.entries ?? [];
-  const nameIndex = new Map();
-  const abbreviationIndex = new Map();
-  const coreNameIndex = new Map();
-  const coreAbbreviationIndex = new Map();
-  const thNameIndex = new Map();
-  const thAbbreviationIndex = new Map();
-  const abbreviationAliases = new Map([
-    ["sigkdd", ["kdd"]]
-  ]);
-  const venueAliases = new Map([
-    ["advances in neural information processing systems", "neurips"],
-    ["acm on measurement and analysis of computing systems", "sigmetrics"],
-    ["conference on computer vision and pattern recognition", "cvpr"],
-    ["international conference on computer vision", "iccv"],
-    ["international conference on data mining", "icdm"],
-    ["acm international conference on information and knowledge management", "cikm"],
-    ["acm sigkdd conference on knowledge discovery and data mining", "sigkdd"],
-    ["international symposium on theory algorithmic foundations and protocol design for mobile networks and mobile computing", "mobihoc"],
-    ["annual ieee international conference on sensing communication and networking", "secon"]
-  ]);
+  const dblp = {
+    fields: "cite a [itemprop='isPartOf'] > [itemprop='name'], cite a[itemprop='isPartOf'] > [itemprop='name']",
+    record: "cite"
+  };
+  const selectorsByHost = {
+    "scholar.google.com": {
+      fields: ".gs_ri .gs_a, .gsc_a_t .gs_gray + .gs_gray, #gsc_oci_table .gsc_oci_field + .gsc_oci_value",
+      record: ".gs_ri, .gsc_a_tr, #gsc_oci_table"
+    },
+    "ieeexplore.ieee.org": {
+      fields: ".description a[href*='/xpl/']",
+      record: "xpl-results-item, .List-results-items, .description",
+      detailPage: /^\/(?:abstract\/)?document\//,
+      detailFields: "a[href*='/xpl/']"
+    },
+    "dblp.org": dblp,
+    "dblp.uni-trier.de": dblp,
+    "dl.acm.org": {
+      fields: ".issue-item__detail .epub-section__title, .source > span:nth-child(2), " +
+        ".issue-item__detail a[href*='/journal/'], a[href*='/doi/proceedings/']",
+      record: ".issue-item, .search__item, .issue-item-container, .toc__item",
+      detailPage: /^\/doi\//,
+      detailFields: ".epub-section__title, .publication-header__title a, .article__pub a[href*='/journal/']"
+    }
+  };
+
+  const catalogs = {
+    ccf: globalThis.CCFLensCatalog?.entries ?? [],
+    core: globalThis.CORELensCatalog?.entries ?? [],
+    th: globalThis.THCPLLensCatalog?.entries ?? []
+  };
 
   const canonicalName = (value) => String(value ?? "")
     .normalize("NFKC")
     .toLocaleLowerCase("en")
-    .replace(/[’‘]/g, "'")
-    .replace(/[–—]/g, "-")
-    .replace(/\b(19|20)\d{2}\b/g, " ")
-    .replace(/\b(proceedings|proc\.?|volume|vol\.?|conference paper|journal article)\b/g, " ")
+    .replace(/\b(?:19|20)\d{2}\b/g, " ")
+    .replace(/\b(?:conference paper|journal article)\b/g, " ")
     .replace(/\btrans\b/g, "transactions")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim()
-    .replace(/\s+/g, " ");
+    .trim().replace(/\s+/g, " ");
 
-  const canonicalAbbreviation = (value) => canonicalName(value).replace(/[^a-z0-9]/g, "");
+  // Do not strip arbitrary digits, volume numbers, or words like "Proc."
+  // from an acronym. "ACL (2)" and "IEEE" have very different meanings.
+  const canonicalAbbreviation = (value) => canonicalName(value).replace(/[^\p{L}\p{N}]/gu, "");
+  const primary = (entry) => entry.abbreviation.replace(/[（(].*$/u, "").trim();
+  const withoutHistory = (value) => value.replace(
+    /\s*[（(](?:(?:was|previously|formerly|merged|amalgamation|changed|duplicate)\b|原).*$/iu, ""
+  ).trim();
+  const proceedingsName = (key) => key
+    .replace(/^(?:proceedings|proc) (?:of )?(?:the )?/u, "")
+    .replace(/^(?:of|in) the /u, "")
+    .replace(/^(?:\d+(?:st|nd|rd|th)|twenty third) /u, "");
 
-  const addToIndex = (index, key, entry) => {
+  const names = new Map();
+  const abbreviations = new Map();
+  const venues = new Map();
+  const paths = new Map();
+  const prefixes = new Map();
+
+  const add = (index, key, id) => {
     if (!key) return;
-    const matches = index.get(key) ?? [];
-    matches.push(entry);
-    index.set(key, matches);
+    if (!index.has(key)) index.set(key, new Set());
+    index.get(key).add(id);
   };
 
-  const indexCatalog = (catalog, names, abbreviations, includeAliases = false) => {
-    for (const entry of catalog) {
-      addToIndex(names, canonicalName(entry.name), entry);
-      const nameWithoutHistory = entry.name
-        .replace(/\s*\((?:was|previously|formerly|merged|amalgamation|changed|duplicate)\b.*$/iu, "")
-        .trim();
-      if (nameWithoutHistory !== entry.name) {
-        addToIndex(names, canonicalName(nameWithoutHistory), entry);
-      }
+  // Names and short forms from all three catalogs point to the same venue
+  // before any ranking is read. Keep homonyms separate, including within a kind.
+  const equivalentKeys = new Map([
+    ["ieeesse", "sse"], ["usenixatc", "acmsigopsatc"], ["eg", "eurographics"],
+    ["sigkdd", "kdd"], ["tomccap", "tomm"], ["acmwisec", "wisec"],
+    ["ieeebigdata", "bigdata"], ["ieeecloud", "cloud"], ["speechcom", "specom"],
+    ["expertsystappl", "eswa"], ["itcsics", "itcs"]
+  ]);
+  const identity = (entry) => {
+    const key = canonicalAbbreviation(primary(entry));
+    const name = canonicalName(withoutHistory(entry.name));
+    if (key === "fse" || key === "fseesec") {
+      return name.includes("fast software encryption") ? "fse-crypto" : "fse-software";
+    }
+    if (["cc", "sec", "isc", "gi", "ace", "iccsa", "icec", "ie"].includes(key)) {
+      return name;
+    }
+    return equivalentKeys.get(key) || key || name;
+  };
 
-      const primaryAbbreviation = entry.abbreviation.replace(/[（(].*$/u, "").trim();
-      const candidates = [primaryAbbreviation];
-      const previousName = entry.abbreviation.match(/(?:原|formerly)\s*([^）)]+)/i)?.[1];
-      if (previousName) candidates.push(previousName);
-      for (const abbreviation of candidates) {
-        const key = canonicalAbbreviation(abbreviation);
-        addToIndex(abbreviations, key, entry);
-        if (!includeAliases) continue;
-        for (const alias of abbreviationAliases.get(key) ?? []) {
-          addToIndex(abbreviations, alias, entry);
-        }
-      }
+  const dblpPath = (href) => String(href ?? "").match(
+    /^(?:https?:\/\/(?:www\.)?dblp\.(?:org|uni-trier\.de))?\/(?:db|rec)\/((?:conf|journals)\/[\w.-]+)(?:\/|$)/iu
+  )?.[1].toLowerCase();
+
+  const addName = (value, id) => {
+    const name = canonicalName(value);
+    add(names, name, id);
+    const tokens = proceedingsName(name).split(" ");
+    // Register whole-word prefixes once. An ambiguous prefix stays ambiguous
+    // even if a particular ranking happens to list only one of the venues.
+    for (let i = 3; i <= tokens.length; i++) {
+      const prefix = tokens.slice(0, i).join(" ");
+      if (prefix.length >= 20) add(prefixes, prefix, id);
     }
   };
 
-  indexCatalog(ccfCatalog, nameIndex, abbreviationIndex, true);
-  indexCatalog(coreCatalog, coreNameIndex, coreAbbreviationIndex);
-  indexCatalog(thCatalog, thNameIndex, thAbbreviationIndex, true);
+  const idsByName = new Map();
+  for (const entries of Object.values(catalogs)) {
+    for (const entry of entries) {
+      if (!primary(entry)) continue;
+      const name = entry.kind + ":" + canonicalName(entry.name);
+      if (!idsByName.has(name)) idsByName.set(name, identity(entry));
+    }
+  }
+  for (const [source, entries] of Object.entries(catalogs)) {
+    for (const entry of entries) {
+      const key = idsByName.get(entry.kind + ":" + canonicalName(entry.name)) || identity(entry);
+      const id = entry.kind + ":" + key;
+      if (!venues.has(id)) venues.set(id, { ccf: [], core: [], th: [] });
+      venues.get(id)[source].push(entry);
+      addName(entry.name, id);
+      const base = withoutHistory(entry.name);
+      if (base !== entry.name) addName(base, id);
+      add(abbreviations, canonicalAbbreviation(primary(entry)), id);
+      const former = entry.abbreviation.match(/(?:原|formerly|was)\s*([^）)]+)/i)?.[1];
+      if (former) add(abbreviations, canonicalAbbreviation(former), id);
+      if (source === "ccf") add(paths, dblpPath(entry.url), id);
+    }
+  }
 
-  const selectorsByHost = {
-    "scholar.google.com": [".gs_ri .gs_a", ".gsc_a_t .gs_gray + .gs_gray"],
-    "ieeexplore.ieee.org": [".description > a[href*='/xpl/']"],
-    "dblp.org": ["cite a span[itemprop='isPartOf'] > span[itemprop='name']"],
-    "dblp.uni-trier.de": ["cite a span[itemprop='isPartOf'] > span[itemprop='name']"],
-    "dl.acm.org": [".issue-item__detail .epub-section__title", ".source > span:nth-child(2)"]
+  // Only verified alternatives. A parenthesized acronym alone cannot establish
+  // that an unfamiliar proceedings title belongs to a main conference.
+  const alternativeNames = {
+    "conference:cvpr": [
+      "Computer Vision and Pattern Recognition",
+      "Conference on Computer Vision and Pattern Recognition",
+      "IEEE/CVF Conference on Computer Vision and Pattern Recognition"
+    ],
+    "conference:iccv": ["IEEE/CVF International Conference on Computer Vision"],
+    "conference:neurips": ["Neural Information Processing Systems", "Advances in Neural Information Processing Systems"],
+    "conference:chi": ["CHI Conference on Human Factors in Computing Systems", "ACM CHI Conference on Human Factors in Computing Systems"],
+    "conference:www": ["The ACM Web Conference", "ACM Web Conference"],
+    "conference:secon": ["Annual IEEE International Conference on Sensing Communication and Networking"],
+    "conference:sigmetrics": ["Proceedings of the ACM on Measurement and Analysis of Computing Systems"],
+    "conference:kdd": ["ACM SIGKDD International Conference on Knowledge Discovery and Data Mining"],
+    "conference:models": ["ACM/IEEE International Conference on Model Driven Engineering Languages and Systems"],
+    "journal:tpami": ["IEEE Trans. Pattern Anal. Mach. Intell."],
+    "journal:tip": ["IEEE Trans. Image Process."],
+    "journal:ijcv": ["Int. J. Comput. Vis."],
+    "journal:jmlr": ["J. Mach. Learn. Res."],
+    "journal:tnnls": ["IEEE Trans. Neural Networks Learn. Syst."],
+    "journal:tkde": ["IEEE Trans. Knowl. Data Eng."],
+    "journal:tse": ["IEEE Trans. Software Eng.", "IEEE Trans. Softw. Eng."],
+    "journal:tog": ["ACM Trans. Graph."],
+    "journal:tvcg": ["IEEE Trans. Vis. Comput. Graph."],
+    "journal:tifs": ["IEEE Trans. Inf. Forensics Secur."],
+    "journal:tmm": ["IEEE Trans. Multim."]
   };
+  for (const [id, aliases] of Object.entries(alternativeNames)) {
+    if (venues.has(id)) for (const name of aliases) addName(name, id);
+  }
+  add(abbreviations, "nips", "conference:neurips");
+  add(abbreviations, "esecfse", "conference:fse-software");
 
-  const unique = (entries) => [...new Map(entries.map((entry) => [
-    `${entry.id ?? ""}|${entry.rank}|${entry.kind}|${entry.domain ?? ""}|${entry.name}`,
-    entry
-  ])).values()];
-
-  const cleanVenue = (text) => text
-    .normalize("NFKC")
+  const cleanVenue = (text) => text.normalize("NFKC")
     .replace(/^[\s.…·]+|[\s.…·]+$/gu, "")
     .replace(/^(?:19|20)\d{2}\s+/u, "")
     .replace(/[,;]\s*(?:19|20)\d{2}\s*(?:[,;].*)?$/u, "")
     .replace(/\s+\d+\s*(?:\(\d+\))?\s*,\s*\d+(?:\s*[-–—]\s*\d+)?\s*$/u, "")
     .replace(/,\s*\d+(?:\s*[-–—]\s*\d+)?\s*$/u, "")
+    .replace(/\s*\(\s*(?:long paper|spotlight|highlight)\s*\)/iu, "")
+    .replace(/\s+(?:19|20)\d{2}$/u, "")
     .trim();
 
   const isSecondaryTrack = (text) =>
-    /\b(?:findings?|workshops?|short\s+papers?|demos?|technical\s+briefs?|summar(?:y|ies))\b|\bcompanion\s+proceedings\b/iu.test(text);
+    /\b(?:findings?|workshops?|short(?:[ -]+papers?)?|demos?|demonstrations?|technical[ -]+briefs?|summar(?:y|ies)|companion|extended abstracts?|student abstracts?|industry[ -]+track|tutorials?|cvprw|iccvw|chi ea)\b/iu.test(text);
 
-  const venueName = (text) => canonicalName(text)
-    .replace(/^(?:of|in) the\s+/u, "")
-    .replace(/^(?:\d+(?:st|nd|rd|th)|twenty third)\s+/u, "")
-    .replace(/^ieee(?: cvf)?\s+/u, "");
-
-  const aliasMatches = (key, abbreviations) => unique(
-    (abbreviations.get(key) ?? []).filter((entry) => entry.kind === "conference")
-  );
-
-  const findMatchesIn = (rawText, names, abbreviations) => {
-    const raw = String(rawText ?? "");
-    const candidate = cleanVenue(raw);
-    const withoutQualifier = candidate.replace(/\s*\([^()]+\)\s*$/u, "").trim();
-    const exact = names.get(canonicalName(raw)) ?? names.get(canonicalName(candidate));
-    if (exact?.length) return unique(exact);
-
-    // An acronym in parentheses is evidence only when the preceding name
-    // also identifies that venue. A different track can reuse its acronym.
-    const exactStem = names.get(canonicalName(withoutQualifier));
-    if (exactStem?.length && withoutQualifier !== candidate) {
-      const suffix = candidate.slice(withoutQualifier.length);
-      if (!isSecondaryTrack(suffix)) {
-        const suffixMatches = abbreviations.get(canonicalAbbreviation(suffix)) ?? [];
-        const corroborated = exactStem.filter((entry) => suffixMatches.includes(entry));
-        if (corroborated.length) return unique(corroborated);
-      }
+  const excludedPublication = (href, path) => {
+    const url = href.split(/[?#]/u)[0];
+    if (path) {
+      // DBLP uses conf/semweb for the Semantic Web conference. conf/iswc
+      // is the separately organized Symposium on Wearable Computers.
+      if (path === "conf/iswc") return true;
+      if (path === "conf/acl" && /acl20\d{2}[-_]2\.html$/i.test(url)) return true;
+      return /(?:short|findings|workshop|demo|companion)/i.test(url);
     }
-
-    if (isSecondaryTrack(raw)) return [];
-    const alias = venueAliases.get(venueName(withoutQualifier));
-    if (alias) return aliasMatches(alias, abbreviations);
-
-    const abbreviation = canonicalAbbreviation(candidate);
-    return unique(abbreviations.get(abbreviation) ??
-      abbreviations.get(abbreviation.replace(/\d+$/g, "")) ?? []);
+    if (/^https?:\/\/(?:www\.)?aclanthology\.org\//i.test(url)) {
+      return /[./-](?:short|findings|demo|industry|tutorials?|workshops?|srw)[./-]/i.test(url);
+    }
+    return /^https?:\/\/(?:openaccess\.thecvf\.com|(?:www\.)?cv-foundation\.org)\/(?:openaccess\/)?content[_/]?(?:cvpr|iccv|wacv)(?:_?20\d{2}w|w_?20\d{2})\//i.test(url);
   };
 
-  const findMatches = (rawText) => findMatchesIn(rawText, nameIndex, abbreviationIndex);
-  const findCoreMatches = (rawText) => findMatchesIn(rawText, coreNameIndex, coreAbbreviationIndex);
-  const findThMatches = (rawText) => findMatchesIn(rawText, thNameIndex, thAbbreviationIndex);
+  const intersect = (a, b) => [...(a ?? [])].filter(id => b?.has(id));
+  const named = (value) => {
+    const key = canonicalName(value);
+    const normalized = proceedingsName(key);
+    return names.get(key) ?? names.get(normalized) ?? names.get(normalized.replace(/^ieee(?: cvf)? /, ""));
+  };
 
-  const findScholarMatchesIn = (rawText, catalog, names, abbreviations) => {
-    const parts = String(rawText ?? "").split(/\s+[-–—]\s+/u);
-    const venueParts = parts.length >= 3 ? parts.slice(1, -1) : [rawText];
+  const resolveText = (raw, scholar) => {
+    const candidate = cleanVenue(raw);
+    // Check the complete input before removing bibliographic metadata.
+    // "..., 2025, Short Papers" must not be reduced to the main venue.
+    if (isSecondaryTrack(raw) && !isSecondaryTrack(candidate)) return [];
+    const exact = names.get(canonicalName(raw)) ?? names.get(canonicalName(candidate)) ??
+      names.get(proceedingsName(canonicalName(candidate)));
+    if (exact) return [...exact];
 
-    for (const venuePart of venueParts) {
-      const rawCandidate = String(venuePart ?? "")
-        .replace(/^[\s.…·]+|[\s.…·]+$/gu, "")
-        .trim();
-      if (!rawCandidate) continue;
+    // Independently ranked workshops are allowed by exact name, including
+    // a corroborating acronym, before excluding secondary tracks.
+    const qualified = candidate.match(/^(.+?)\s*\(([^()]+)\)$/u);
+    if (qualified) {
+      const ids = intersect(names.get(canonicalName(qualified[1])),
+        abbreviations.get(canonicalAbbreviation(qualified[2])));
+      if (ids.length) return ids;
+    }
+    if (isSecondaryTrack(raw)) return [];
 
-      const exact = findMatchesIn(venuePart, names, abbreviations);
-      if (exact.length) return exact;
-      if (isSecondaryTrack(rawCandidate)) continue;
+    // ACM DL prefixes the proceedings name with a conference code and year.
+    const acm = candidate.match(/^([\w&/ .-]+?)\s*['’](\d{2})\s*:\s*(.+)$/u);
+    if (acm) {
+      const label = abbreviations.get(canonicalAbbreviation(acm[1]));
+      return intersect(named(acm[3]), label);
+    }
 
-      const qualified = rawCandidate.replace(
-        /\s*\(\s*(?:long paper|spotlight|highlight)\s*\)/iu, ""
-      ).replace(/^ACM\s+/u, "");
-      if (qualified !== rawCandidate) {
-        const matches = findMatchesIn(qualified, names, abbreviations);
-        if (matches.length) return matches;
+    const direct = named(candidate);
+    if (direct) return [...direct];
+    if (qualified) {
+      const [, stem, suffix] = qualified;
+      if (/^ICLR$/i.test(stem) && /^(?:poster|oral|spotlight)$/i.test(suffix)) return ["conference:iclr"];
+      if (/^(?:ECCV|ACL)$/i.test(stem) && /^\d+$/.test(suffix)) {
+        if (/^ACL$/i.test(stem) && suffix !== "1") return [];
+        return [...(abbreviations.get(canonicalAbbreviation(stem)) ?? [])];
       }
+      return intersect(named(stem), abbreviations.get(canonicalAbbreviation(suffix)));
+    }
 
-      if (!/(?:…|\.\.\.)/u.test(venuePart)) continue;
-      const normalized = venueName(cleanVenue(rawCandidate));
-      if (normalized.length < 20 || normalized.split(" ").length < 3) continue;
+    const short = canonicalAbbreviation(candidate.replace(/['’]\d{2}$/u, ""));
+    const acronym = abbreviations.get(short) ??
+      abbreviations.get(canonicalAbbreviation(candidate.replace(/^ACM\s+/iu, "")));
+    if (acronym) return [...acronym];
 
-      const isPrefix = (name) => name === normalized || name.startsWith(normalized + " ");
-      const aliasEntries = [...venueAliases]
-        .filter(([name]) => isPrefix(name))
-        .flatMap(([, key]) => aliasMatches(key, abbreviations));
-      const partial = unique([
-        ...catalog.filter((entry) => isPrefix(venueName(entry.name))),
-        ...aliasEntries
-      ]);
-      const distinctNames = new Set(partial.map((entry) => venueName(entry.name)));
-      if (distinctNames.size === 1) return partial;
+    if (scholar && /(?:…|\.{3})/u.test(raw)) {
+      const prefix = proceedingsName(canonicalName(candidate));
+      const possible = prefixes.get(prefix);
+      if (possible?.size === 1) return [...possible];
     }
     return [];
   };
 
-  const findScholarMatches = (rawText) => findScholarMatchesIn(
-    rawText, ccfCatalog, nameIndex, abbreviationIndex
-  );
-  const findCoreScholarMatches = (rawText) => findScholarMatchesIn(
-    rawText, coreCatalog, coreNameIndex, coreAbbreviationIndex
-  );
-  const findThScholarMatches = (rawText) => findScholarMatchesIn(
-    rawText, thCatalog, thNameIndex, thAbbreviationIndex
-  );
+  const resolve = (raw, scholar, { href = "" }) => {
+    const path = dblpPath(href);
+    if (excludedPublication(href, path)) return [];
+    let text = raw;
+    if (scholar && !names.has(proceedingsName(canonicalName(raw)))) {
+      // A dash can also be part of an official venue name.
+      const parts = raw.split(/\s+[-–—]\s+/u);
+      if (parts.length >= 3) text = parts.slice(1, -1).join(" - ");
+      if (parts.length === 2) text = parts[1];
+    }
+    // A track marker in any segment takes precedence over a partial match.
+    if (isSecondaryTrack(raw) && !isSecondaryTrack(text)) return [];
+    let ids = resolveText(text, scholar);
+    const linked = paths.get(path);
+    if (path) {
+      const kind = path.startsWith("journals/") ? "journal:" : "conference:";
+      if (ids.length) {
+        ids = ids.filter(id => id.startsWith(kind));
+        if (!ids.length) return [];
+      }
+      if (linked?.size === 1) {
+        if (ids.length) return intersect(ids, linked);
+        if (kind === "journal:" && text.trim() && !isSecondaryTrack(text)) return [...linked];
+      }
+    }
+    if (!ids.length && scholar && !isSecondaryTrack(text) && /…|\.{3}/.test(text) &&
+        /vision and pattern recognition/i.test(text) &&
+        /^https?:\/\/(?:openaccess\.thecvf\.com|(?:www\.)?cv-foundation\.org)\/(?:openaccess\/)?content[_/]?cvpr_?20\d{2}\//i.test(href)) {
+      return ["conference:cvpr"];
+    }
+    return ids;
+  };
 
-  const findRankings = (rawText, scholar = false) => ({
-    ccf: scholar ? findScholarMatches(rawText) : findMatches(rawText),
-    core: scholar ? findCoreScholarMatches(rawText) : findCoreMatches(rawText),
-    th: scholar ? findThScholarMatches(rawText) : findThMatches(rawText)
-  });
+  const findRankings = (rawText, scholar = false, context = {}) => {
+    const ids = resolve(String(rawText ?? "").trim(), scholar, context).filter(id => venues.has(id));
+    const result = { ccf: [], core: [], th: [], ambiguous: ids.length > 1 };
+    for (const id of ids) {
+      for (const key of Object.keys(catalogs)) result[key].push(...venues.get(id)[key]);
+    }
+    return result;
+  };
+
+  const findMatches = (text) => findRankings(text).ccf;
+  const findCoreMatches = (text) => findRankings(text).core;
+  const findThMatches = (text) => findRankings(text).th;
+  const findScholarMatches = (text) => findRankings(text, true).ccf;
+  const findCoreScholarMatches = (text) => findRankings(text, true).core;
+  const findThScholarMatches = (text) => findRankings(text, true).th;
 
   if (globalThis.__CCF_LENS_TEST__) {
     globalThis.__CCF_LENS_API__ = Object.freeze({
@@ -211,72 +309,57 @@
     });
   }
 
-  const rankOrder = new Map([
-    ["A*", 0], ["A", 1], ["B", 2], ["Australasian B", 3],
-    ["C", 4], ["Australasian C", 5]
-  ]);
-  const coreRankLabel = (rank) => rank
-    .replace("Australasian B", "B (AU)")
-    .replace("Australasian C", "C (AU)");
-  const coreRankClass = (rank) => rank
-    .replace("A*", "a-star")
-    .replace("Australasian ", "au-")
-    .toLowerCase();
+  const language = (globalThis.browser ?? globalThis.chrome)?.i18n?.getUILanguage?.() ||
+    globalThis.navigator?.language || "en";
+  const chinese = /^zh(?:-|$)/i.test(language);
+  const rankSources = [
+    ["ccf", "CCF", "CCF 2026"],
+    ["core", "CORE", "ICORE 2026"],
+    ["th", "TH-CPL", "TH-CPL 2019"]
+  ];
+  const rankClass = (rank) => rank.replace("A*", "a-star").replace("Australasian ", "au-").toLowerCase();
+  const rankLabel = (rank) => rank.replace(/^Australasian (.)$/, "$1 (AU)");
 
   const renderBadges = (rankings) => {
-    const groups = [
-      {
-        source: "ccf",
-        label: "CCF",
-        matches: rankings.ccf,
-        rankLabel: (rank) => rank,
-        rankClass: (rank) => rank.toLowerCase(),
-        title: (entry) => `${entry.name} · ${entry.domain} · CCF 2026 ${entry.rank}`
-      },
-      {
-        source: "core",
-        label: "CORE",
-        matches: rankings.core,
-        rankLabel: coreRankLabel,
-        rankClass: coreRankClass,
-        title: (entry) => `${entry.name} · ICORE 2026 · ${entry.rank}`
-      },
-      {
-        source: "th",
-        label: "TH-CPL",
-        matches: rankings.th,
-        rankLabel: (rank) => rank,
-        rankClass: (rank) => rank.toLowerCase(),
-        title: (entry) => `${entry.name} · ${entry.domain} · TH-CPL 2019 ${entry.rank}`
-      }
-    ];
-
-    const matchedGroups = groups.filter((group) => group.matches.length);
-    if (!matchedGroups.length) return null;
+    const groups = rankSources.filter(([source]) => rankings[source].length);
+    if (!groups.length) return null;
 
     const details = document.createElement("details");
     details.className = "ccf-lens-details";
+    details.lang = chinese ? "zh-Hans" : "en";
     const summary = document.createElement("summary");
     summary.className = "ccf-lens-summary";
     const list = document.createElement("ul");
     list.className = "ccf-lens-rank-list";
-    for (const group of matchedGroups) {
-      const ranks = [...new Set(group.matches.map((entry) => entry.rank))]
-        .sort((left, right) => (rankOrder.get(left) ?? 99) - (rankOrder.get(right) ?? 99));
-      const badge = document.createElement("span");
-      badge.className = [
-        "ccf-lens-badge",
-        `ccf-lens-source-${group.source}`,
-        `ccf-lens-${group.source}-rank-${group.rankClass(ranks[0])}`
-      ].join(" ");
-      badge.textContent = `${group.label} ${ranks.map(group.rankLabel).join("/")}`;
-      summary.append(badge);
-      for (const entry of group.matches) {
+    const labels = [];
+    const badge = (label, style) => {
+      const span = document.createElement("span");
+      span.className = "ccf-lens-badge " + style;
+      span.textContent = label;
+      summary.append(span);
+      labels.push(label);
+    };
+    if (rankings.ambiguous) {
+      badge(chinese ? "会刊待确认" : "Check venue", "ccf-lens-ambiguous");
+    }
+    for (const [source, label, edition] of groups) {
+      const entries = rankings[source];
+      if (!rankings.ambiguous) {
+        const rank = entries[0].rank;
+        badge(label + " " + rankLabel(rank),
+          "ccf-lens-source-" + source + " ccf-lens-" + source + "-rank-" + rankClass(rank));
+      }
+      for (const entry of entries) {
         const item = document.createElement("li");
-        item.textContent = group.title(entry);
+        const kind = entry.kind === "journal" ? (chinese ? "期刊" : "Journal") : (chinese ? "会议" : "Conference");
+        item.textContent = [edition + " " + entry.rank, kind, primary(entry), entry.name, entry.domain]
+          .filter(Boolean).join(" · ");
         list.append(item);
       }
     }
+    const first = rankings[groups[0][0]][0];
+    const subject = rankings.ambiguous ? "" : (primary(first) || first.name);
+    summary.setAttribute("aria-label", [subject, ...labels].filter(Boolean).join(", "));
     const chevron = document.createElement("span");
     chevron.className = "ccf-lens-chevron";
     chevron.setAttribute("aria-hidden", "true");
@@ -286,39 +369,103 @@
   };
 
   const venueDisplays = new Map();
-  const selectors = selectorsByHost[location.hostname] ?? [];
+  const site = selectorsByHost[location.hostname];
+  if (!site) return;
+
+  const scholar = location.hostname === "scholar.google.com";
+  const ieee = location.hostname === "ieeexplore.ieee.org";
+  const excluded = [
+    "[hidden]", "[aria-hidden='true']", "nav", "[role='navigation']", ".breadcrumb",
+    "[role='doc-bibliography']", "[role='doc-biblioentry']", "#references", "#sec-ref",
+    ".references", ".ref-list", ".ref-lbody", ".references__list", ".references-container",
+    "xpl-references", "xpl-document-references", ".ccf-lens-details"
+  ].join(", ");
+
+  const visible = (element) => {
+    if (element.closest(excluded)) return false;
+    if (element.checkVisibility) return element.checkVisibility({ checkVisibilityCSS: true });
+    return element.getClientRects().length > 0 && getComputedStyle(element).visibility === "visible";
+  };
+
+  const readVenue = (element, detail) => {
+    if (!visible(element)) return null;
+    const text = element.textContent.trim().replace(/\s+/gu, " ");
+    if (!text) return null;
+
+    const anchor = element.closest("a, button, summary, [role='link'], [role='button']") ?? element;
+    const row = element.closest(site.record);
+    // A standalone ACM result can have a selected wrapper AND a selected link.
+    // Give both the same key even on pages without a full .issue-item card.
+    const record = row ?? (detail ? document : element.closest(".issue-item__detail, .source")) ?? anchor;
+    let link = element.closest("a[href]") ?? element.querySelector("a[href]");
+    let yearText = link?.textContent ?? text;
+    if (scholar) {
+      if (element.classList.contains("gsc_oci_value")) {
+        // Only the labeled publication field, never the article title or description.
+        const label = element.previousElementSibling?.textContent.trim();
+        if (!/^(?:conference|journal|publication|会议|期刊|出版物|會議)$/iu.test(label)) return null;
+        link = document.querySelector("#gsc_oci_title_link");
+      } else {
+        link = row?.querySelector(".gs_rt a[href], a.gsc_a_at[href]") ??
+          row?.closest(".gs_r")?.querySelector(".gs_or_ggsm a[href]");
+        yearText = row?.querySelector(".gsc_a_y")?.textContent ?? text;
+      }
+    } else if (ieee && detail) {
+      // The same /xpl/ URL can also appear in breadcrumbs and reference lists.
+      const published = element.closest("[class*='publishedin' i], [class*='published-in' i]") ||
+        [element.previousElementSibling, element.parentElement, element.parentElement?.previousElementSibling]
+          .some(node => /^\s*Published\s+in\s*:/iu.test(node?.textContent ?? ""));
+      if (!published) return null;
+    } else if (location.hostname === "dl.acm.org") {
+      // ACM also uses .source for citations. Keep it inside a result or article header.
+      if (!row && element.matches(".source > span") && !element.closest(".article-header, .citation")) return null;
+      if (element.closest(".article-body, .article__body, .recommendations")) return null;
+    }
+    const year = Number(yearText.match(/\b(?:19|20)\d{2}\b/u)?.[0]) || undefined;
+    return { record, anchor, text, href: link?.href ?? "", year };
+  };
+
+  const collectVenues = () => {
+    const detail = site.detailPage?.test(location.pathname);
+    const fields = detail ? [site.fields, site.detailFields].join(", ") : site.fields;
+    const records = new Map();
+    for (const element of document.querySelectorAll(fields)) {
+      const venue = readVenue(element, detail);
+      if (!venue) continue;
+      // One record may repeat a short code and a complete proceedings title.
+      // Prefer the complete field, including any track qualifiers, even if unranked.
+      const existing = records.get(venue.record);
+      if (!existing || existing.text.length < venue.text.length) records.set(venue.record, venue);
+    }
+    return records;
+  };
+
   const scan = () => {
-    let venues = 0;
+    const records = collectVenues();
     let matched = 0;
-    if (!selectors.length) return { venues, matched };
-
-    const elements = new Set(document.querySelectorAll(selectors.join(",")));
-    for (const [element, display] of venueDisplays) {
-      if (elements.has(element)) continue;
+    let ambiguous = 0;
+    for (const [record, display] of venueDisplays) {
+      if (records.has(record)) continue;
       display.badges?.remove();
-      venueDisplays.delete(element);
+      venueDisplays.delete(record);
     }
 
-    for (const element of elements) {
-      const text = element.textContent?.trim() ?? "";
-      const anchor = element.closest("a, button, summary, [role='link'], [role='button']") ?? element;
-      let display = venueDisplays.get(element);
-      if (display?.text !== text) {
+    for (const [record, { anchor, text, href, year }] of records) {
+      let display = venueDisplays.get(record);
+      if (display?.text !== text || display.href !== href || display.year !== year) {
         display?.badges?.remove();
-        const rankings = text ? findRankings(text, location.hostname === "scholar.google.com") : null;
-        display = { text, badges: rankings ? renderBadges(rankings) : null };
-        venueDisplays.set(element, display);
+        const rankings = findRankings(text, scholar, { href, year });
+        display = { text, href, year, badges: renderBadges(rankings), ambiguous: rankings.ambiguous };
+        venueDisplays.set(record, display);
       }
-      if (text) venues++;
       if (!display.badges) continue;
-      if (display.anchor !== anchor || !display.badges.isConnected ||
-          display.badges.parentElement !== anchor.parentElement) {
-        anchor.after(display.badges);
-        display.anchor = anchor;
-      }
-      matched++;
+      if (anchor.nextSibling !== display.badges) anchor.after(display.badges);
+      if (display.ambiguous) ambiguous++;
+      else matched++;
     }
-    return { venues, matched };
+    // This scan covers all fields. Discard the mutations from our own writes.
+    observer.takeRecords();
+    return { venues: records.size, matched, ambiguous };
   };
 
   let scanQueued = false;
@@ -338,10 +485,31 @@
     }
   });
 
-  scan();
-  new MutationObserver(queueScan).observe(document.documentElement, {
+  const watched = [site.fields, site.detailFields, site.record].filter(Boolean).join(", ");
+  const touchesVenue = (mutation) => {
+    const target = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
+    if (target?.closest(".ccf-lens-details")) return false;
+    if (target?.closest(watched)) return true;
+    if (mutation.type === "attributes") {
+      // A formerly matching element may just have lost its class or href.
+      return mutation.attributeName === "href" || venueDisplays.has(target) ||
+        !!target?.querySelector(watched);
+    }
+    if (mutation.type !== "childList") return false;
+    return [...mutation.addedNodes, ...mutation.removedNodes].some(node =>
+      node.nodeType === 1 && (node.matches(watched) || node.matches(".ccf-lens-details") ||
+        node.querySelector(watched) || venueDisplays.has(node))
+    );
+  };
+  const observer = new MutationObserver((mutations) => {
+    if (mutations.some(touchesVenue)) queueScan();
+  });
+  observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
-    characterData: true
+    characterData: true,
+    attributeFilter: ["href", "hidden", "aria-hidden", "class", "style", "itemprop"]
   });
+  globalThis.addEventListener("resize", queueScan);
+  scan();
 })();
