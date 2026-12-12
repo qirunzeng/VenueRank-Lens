@@ -28,6 +28,21 @@ class CatalogTests(unittest.TestCase):
         [entry] = [entry for entry in self.entries if entry["abbreviation"] == "CVPR"]
         self.assertEqual(entry["name"], "IEEE/CVF Computer Vision and Pattern Recognition Conference")
 
+    def test_ccf_table_cells_do_not_include_neighboring_rows(self):
+        entries = {(entry["page"], entry["abbreviation"]): entry for entry in self.entries}
+        self.assertEqual(entries[5, "SC"]["publisher"], "IEEE")
+        self.assertEqual(entries[6, "CLUSTER"]["name"], "IEEE International Conference on Cluster Computing")
+        self.assertEqual(entries[24, "TSE"]["name"], "IEEE Transactions on Software Engineering")
+        self.assertEqual(entries[36, "ISWC"]["url"], "http://dblp.uni-trier.de/db/conf/semweb/")
+        self.assertEqual(entries[57, "ICCV"]["name"], "International Conference on Computer Vision")
+        self.assertEqual(entries[64, "CHI"]["name"], "ACM Conference on Human Factors in Computing Systems")
+
+    def test_browser_catalog_matches_verified_json(self):
+        script = (ROOT / "WebExtension/catalog.js").read_text(encoding="utf-8")
+        _, marker, payload = script.partition("globalThis.CCFLensCatalog = ")
+        self.assertTrue(marker)
+        self.assertEqual(json.loads(payload.strip().removesuffix(";")), self.catalog)
+
     def test_required_fields(self):
         for entry in self.entries:
             self.assertTrue(entry["name"])
