@@ -24,4 +24,4 @@ Masking changes the page presentation. It cannot anonymize PDFs, URLs, free text
 
 The optional weekly prompt is generated locally. The copy button writes to your clipboard on request. If you paste it into another service, that service's policies apply. Links you choose to open and installation or update requests handled by your browser or script manager are subject to those providers' policies.
 
-For questions, use the [project issue tracker](https://github.com/qirunzeng/Blind-Scholar/issues). Please exclude private journal entries and confidential material from public reports.
+For questions, use the [project issue tracker](https://github.com/qirunzeng/VenueRank-Lens/issues). Please exclude private journal entries and confidential material from public reports.
