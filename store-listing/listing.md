@@ -24,7 +24,7 @@ Use one toolbar control to switch among three modes.
 
 Your journal stores only reviews you choose to save. Revisit an idea six months later, record its influence on your work and compare your first impressions with your follow-ups. You can add a manual AI score, copy a weekly cross-field reading prompt, export your reviews as JSON or delete individual entries. No AI requests are sent.
 
-The interface supports English and Simplified Chinese, keyboard controls, and light and dark modes. Matching and journal storage run locally. No account, analytics, advertising or remote code.
+The interface supports English and Simplified Chinese, keyboard controls, and a choice of System, Light or Dark appearance. Matching and journal storage run locally. No account, analytics, advertising or remote code.
 
 Masking applies to recognized fields on supported web pages. PDFs, addresses, article text and unfamiliar layouts can still reveal identifying information. Venue badges reflect the available publication details. ICORE covers conferences only. The rankings example uses public Google Scholar records. The blind review and journal examples use sample data.
 
@@ -36,7 +36,7 @@ Help readers evaluate research papers by controlling when venue rankings and pub
 
 ## Storage
 
-Save the selected reading mode and reviews the reader explicitly chooses to keep, including paper details, scores, notes and follow-ups. The reading journal supports local viewing, export and deletion. Data stays in local extension storage.
+Save the selected reading mode, appearance preference and reviews the reader explicitly chooses to keep, including paper details, scores, notes and follow-ups. The reading journal supports local viewing, export and deletion. Data stays in local extension storage.
 
 ## Active tab
 
@@ -48,7 +48,7 @@ Read publication fields on Google Scholar, ACM Digital Library, IEEE Xplore, DBL
 
 ## Data-use declaration
 
-Reviews and the selected mode are saved locally. The extension sends no user data to the developer, has no advertising or analytics, and executes no remote code.
+Reviews, appearance and the selected mode are saved locally. The extension sends no user data to the developer, has no advertising or analytics, and executes no remote code.
 
 ## Testing instructions
 

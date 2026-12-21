@@ -12,7 +12,7 @@ On Google Scholar, arXiv, ACM Digital Library, IEEE Xplore and DBLP, it reads vi
 
 ## Your choices and storage
 
-VenueRank Lens stores your selected mode and the entries you explicitly save. An entry includes the paper title, a supported article link or a site and title identifier, source information as available at the time, an optional rank, your rating, optional notes, field and manual AI score, dates, and any follow-up rating, note or research impact flag. Saved Scholar links may include a public profile and citation identifier. The abstract and search query are not part of a journal entry. Revealing a paper without saving creates no journal entry.
+VenueRank Lens stores your selected reading mode, appearance preference and the entries you explicitly save. An entry includes the paper title, a supported article link or a site and title identifier, source information as available at the time, an optional rank, your rating, optional notes, field and manual AI score, dates, and any follow-up rating, note or research impact flag. Saved Scholar links may include a public profile and citation identifier. The abstract and search query are not part of a journal entry. Revealing a paper without saving creates no journal entry.
 
 The browser extension uses local extension storage. The userscript uses its script manager's storage. These are separate. VenueRank Lens does not implement cloud sync. Your own browser or script manager settings may control backups. Stored entries remain until you delete them or clear that installation's data.
 

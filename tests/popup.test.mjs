@@ -14,7 +14,7 @@ const blindStatus = { count: 8, hidden: 5, enabled: true };
 const modes = ["rank", "blind", "off"];
 const settle = () => new Promise(setImmediate);
 
-async function popup({ mode, tab, reply, language, uiLanguage, failRead, failSave } = {}) {
+async function popup({ mode, theme, isOnToolbar, tab, reply, language, uiLanguage, failRead, failSave } = {}) {
   const nodes = new Map();
   for (const match of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
     nodes.set("#" + match[1], {
@@ -25,7 +25,7 @@ async function popup({ mode, tab, reply, language, uiLanguage, failRead, failSav
   }
   nodes.set(".privacy", {});
   const document = {
-    documentElement: { lang: "en" },
+    documentElement: { lang: "en", dataset: {} },
     querySelector: selector => nodes.get(selector)
   };
   const messages = [];
@@ -34,17 +34,18 @@ async function popup({ mode, tab, reply, language, uiLanguage, failRead, failSav
   let notify;
   const local = {
     async get(key) {
-      reads.push(key);
+      reads.push(...key);
       if (failRead) throw Error("unavailable");
-      return mode == null ? {} : { "venue.mode": mode };
+      return { "venue.mode": mode, "venue.theme": theme };
     },
     async set(record) {
       if (failSave) throw Error("unavailable");
       writes.push({ ...record });
-      notify({ "venue.mode": { newValue: record["venue.mode"] } }, "local");
+      for (const [k, newValue] of Object.entries(record)) notify({ [k]: { newValue } }, "local");
     }
   };
   const chrome = {
+    action: { getUserSettings: async () => ({ isOnToolbar }) },
     i18n: uiLanguage ? { getUILanguage: () => uiLanguage } : undefined,
     storage: { local, onChanged: { addListener(fn) { notify = fn; } } },
     tabs: {
@@ -161,7 +162,7 @@ for (const { name, tab, reply, expectMessage, title, detail, showSites, language
 ]) {
   test(`popup reports ${name}`, async () => {
     const { nodes, document, messages, selected, reads } = await popup({ tab, reply, language, uiLanguage });
-    assert.deepEqual(reads, ["venue.mode"]);
+    assert.deepEqual(reads, ["venue.mode", "venue.theme"]);
     assert.deepEqual(selected(), ["rank"]);
     assert.equal(nodes.get("#page-status-heading").textContent, title);
     const message = nodes.get("#page-status-description").textContent;
@@ -177,6 +178,32 @@ for (const { name, tab, reply, expectMessage, title, detail, showSites, language
     assert.deepEqual(messages, expectMessage ? [[7, "venuerank:page-status"]] : []);
   });
 }
+
+test("appearance persists independently, handles external updates, and rolls back a failed save", async () => {
+  const p = await popup({ theme: "dark", mode: "blind", language: "zh-CN" });
+  const choice = p.nodes.get("#theme");
+  assert.equal(p.document.documentElement.dataset.palette, "dark");
+  assert.equal(p.nodes.get("#theme-system").textContent, "跟随系统");
+  choice.value = "light";
+  await choice.onchange();
+  assert.deepEqual(p.writes, [{ "venue.theme": "light" }]);
+  assert.deepEqual(p.selected(), ["blind"]);
+  assert.equal(p.document.documentElement.dataset.palette, "light");
+  p.notify({ "venue.theme": { newValue: "invalid" } }, "local");
+  assert.equal(choice.value, "system");
+  const f = await popup({ failSave: true, theme: "light" });
+  f.nodes.get("#theme").value = "dark";
+  await f.nodes.get("#theme").onchange();
+  assert.equal(f.nodes.get("#theme").value, "light");
+  assert.equal(f.nodes.get("#theme-error").hidden, false);
+});
+
+test("the pin hint is shown only when Chrome reports an unpinned icon", async () => {
+  for (const isOnToolbar of [true, false, undefined]) {
+    const p = await popup({ isOnToolbar });
+    assert.equal(p.nodes.get("#pin-hint").hidden, isOnToolbar !== false);
+  }
+});
 
 test("three native mode choices share one group and the journal opens in its own tab", () => {
   const radios = [...html.matchAll(/<input type="radio" name="mode" value="([^"]+)"/g)];

@@ -1,4 +1,8 @@
 :root {
+  /* Chrome sizes the action popup from its content. A 100vw cap here
+     traps it at its tiny initial viewport, before the first layout. */
+  width: clamp(320px, 23rem, 460px);
+  min-width: 320px;
   color-scheme: light dark;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --surface: #fff;
@@ -7,6 +11,9 @@
   --active: #2157c8;
   --on-active: #fff;
   --action: #1b4eaf;
+  --ink: #172033;
+  --background: #f8fafc;
+  --secondary: #4a5261;
 }
 
 * { box-sizing: border-box; }
@@ -14,11 +21,10 @@
 
 body {
   margin: 0;
-  width: 23rem;
-  max-width: 100vw;
-  color: #172033;
-  background: #f8fafc;
-  overflow-wrap: anywhere;
+  width: 100%;
+  color: var(--ink);
+  background: var(--background);
+  overflow-wrap: break-word;
 }
 
 main {
@@ -45,8 +51,9 @@ h2 { font-size: 1rem; font-variant-numeric: tabular-nums; }
 
 header p,
 #catalogs,
+#pin-hint,
 .privacy {
-  color: #4a5261;
+  color: var(--secondary);
   font-size: 0.8125rem;
 }
 
@@ -115,7 +122,7 @@ label input:focus-visible + span {
 }
 
 a {
-  color: #1b4eaf;
+  color: var(--action);
   text-underline-offset: 0.15em;
 }
 
@@ -153,40 +160,45 @@ nav a { display: inline-flex; align-items: center; min-height: 28px; min-width: 
 #project-links { justify-content: center; margin: 10px 0 4px; gap: 4px 18px; }
 .privacy { text-align: center; }
 
-@media (max-width: 17rem) {
-  main { padding: 10px; }
-  header { gap: 8px; }
-  fieldset { grid-template-columns: 1fr; }
+.appearance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding-inline: 3px;
 }
+.appearance label { font-weight: 500; }
+#theme {
+  cursor: pointer;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--separator);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+#pin-hint, #theme-error { margin-top: 9px; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface: #222732;
-    --separator: #414957;
-    --track: #303845;
-    --active: #a9c7ff;
-    --on-active: #0c2758;
-    --action: #a9c7ff;
-  }
-
-  body {
-    color: #f2f5fa;
-    background: #171a20;
-  }
-
-  header p,
-  #catalogs,
-  .privacy {
-    color: #c2cbd9;
-  }
-
-  a {
-    color: #a9c7ff;
-  }
+:root[data-palette="light"] { color-scheme: light; }
+:root[data-palette="dark"] {
+  color-scheme: dark;
+  --surface: #222732;
+  --separator: #414957;
+  --track: #303845;
+  --active: #a9c7ff;
+  --on-active: #0c2758;
+  --action: #a9c7ff;
+  --ink: #f2f5fa;
+  --background: #171a20;
+  --secondary: #c2cbd9;
 }
 
 @media (prefers-contrast: more), (forced-colors: active) {
-  :root {
+  :root, :root[data-palette] {
+    --ink: CanvasText;
+    --secondary: CanvasText;
     --surface: Canvas;
     --track: Canvas;
     --separator: CanvasText;

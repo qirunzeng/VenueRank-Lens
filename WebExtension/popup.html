@@ -48,6 +48,16 @@
           <path d="M6 18 18 6M7 6h11v11"/>
         </svg>
       </a>
+      <div class="appearance">
+        <label for="theme" id="theme-label">Appearance</label>
+        <select id="theme" disabled>
+          <option id="theme-system" value="system">System</option>
+          <option id="theme-light" value="light">Light</option>
+          <option id="theme-dark" value="dark">Dark</option>
+        </select>
+      </div>
+      <p id="theme-error" role="alert" hidden></p>
+      <p id="pin-hint" hidden>To keep the icon on your toolbar, open Extensions and pin VenueRank Lens.</p>
       <nav id="project-links" aria-label="Project links">
         <a href="https://github.com/qirunzeng/VenueRank-Lens" target="_blank" rel="noreferrer">GitHub</a>
         <a id="report-link" href="https://github.com/qirunzeng/VenueRank-Lens/issues" target="_blank" rel="noreferrer">Report an issue</a>

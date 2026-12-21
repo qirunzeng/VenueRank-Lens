@@ -332,6 +332,7 @@
   ];
   const rankClass = (rank) => rank.replace("A*", "a-star").replace("Australasian ", "au-").toLowerCase();
   const rankLabel = (rank) => rank.replace(/^Australasian (.)$/, "$1 (AU)");
+  let theme = "system";
 
   const renderBadges = (rankings) => {
     const groups = rankSources.filter(([source]) => rankings[source].length);
@@ -339,6 +340,7 @@
 
     const details = document.createElement("details");
     details.className = "ccf-lens-details";
+    details.setAttribute("data-venue-theme", theme);
     details.lang = chinese ? "zh-Hans" : "en";
     const summary = document.createElement("summary");
     summary.className = "ccf-lens-summary";
@@ -555,6 +557,23 @@
   if (!model) {
     applyMode("rank");
     return;
+  }
+  if (model.theme && model.listenTheme) {
+    // Preserve focus and disclosure state when the user changes appearance.
+    const applyTheme = value => {
+      theme = value === "dark" || value === "light" ? value : "system";
+      for (const { badges } of venueDisplays.values()) {
+        badges?.setAttribute("data-venue-theme", theme);
+      }
+    };
+    let changed = false;
+    model.listenTheme(value => {
+      changed = true;
+      applyTheme(value);
+    });
+    model.theme().catch(() => "system").then(value => {
+      if (!changed) applyTheme(value);
+    });
   }
   model.listen(applyMode);
   // A mode change received during startup takes priority over the old read.

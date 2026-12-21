@@ -6,8 +6,6 @@
   const zh = /^zh\b/i.test(lang);
   const t = (english, chinese) => zh ? chinese : english;
 
-  const flag = "venue.mode";
-  const validMode = v => v === "off" || v === "blind" ? v : "rank";
   const prefix = "paper.";
   const read = async (key, fallback) => gm ? GM_getValue(key, fallback)
     : (await api.storage.local.get(key))[key] ?? fallback;
@@ -105,17 +103,34 @@
   };
   // A script manager may only notify other tabs. Deliver local choices
   // immediately, while retaining notifications from other pages.
-  const subscribers = new Set();
-  const listen = cb => {
-    if (gm) {
+  const preference = (key, fallback, choices) => {
+    const normalize = value => choices.includes(value) ? value : fallback;
+    const subscribers = new Set();
+    const notify = value => {
+      const choice = normalize(value);
+      for (const cb of subscribers) cb(choice);
+    };
+    const listen = cb => {
+      const first = !subscribers.size;
       subscribers.add(cb);
-      if (typeof GM_addValueChangeListener === "function") GM_addValueChangeListener(flag, (_k, _v, v, remote) => {
-        if (remote) cb(validMode(v));
+      if (!first) return;
+      if (gm) {
+        if (typeof GM_addValueChangeListener === "function") GM_addValueChangeListener(key, (_k, _v, v, remote) => {
+          if (remote) notify(v);
+        });
+      } else api.storage.onChanged.addListener((changes, area) => {
+        if (area === "local" && changes[key]) notify(changes[key].newValue);
       });
-    } else api.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && changes[flag]) cb(validMode(changes[flag].newValue));
-    });
+    };
+    const set = async value => {
+      const choice = normalize(value);
+      await write(key, choice);
+      if (gm) notify(choice);
+    };
+    return { get: async () => normalize(await read(key, fallback)), set, listen };
   };
+  const mode = preference("venue.mode", "rank", ["rank", "blind", "off"]);
+  const theme = preference("venue.theme", "system", ["system", "light", "dark"]);
   const stats = (items, now = Date.now()) => {
     const mean = values => values.length ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1) : "–";
     const reviewed = items.filter(r => r.follow);
@@ -143,11 +158,8 @@
       aiCloser: comparison.filter(e => distance(e,"ai") < distance(e,"score")).length
     };
   };
-  globalThis.BlindModel = Object.freeze({ gm, api, zh, t, mode: async () => validMode(await read(flag, "rank")),
-    setMode: async value => {
-      const mode = validMode(value);
-      await write(flag, mode);
-      if (gm) for (const listener of subscribers) listener(mode);
-    }, listen, keyFor, articleURL, dueDate,
-    all, get, first, revisit, remove, stats });
+  globalThis.BlindModel = Object.freeze({ gm, api, zh, t,
+    mode: mode.get, setMode: mode.set, listen: mode.listen,
+    theme: theme.get, setTheme: theme.set, listenTheme: theme.listen,
+    keyFor, articleURL, dueDate, all, get, first, revisit, remove, stats });
 })();

@@ -349,8 +349,6 @@
   const zh = /^zh\b/i.test(lang);
   const t = (english, chinese) => zh ? chinese : english;
 
-  const flag = "venue.mode";
-  const validMode = v => v === "off" || v === "blind" ? v : "rank";
   const prefix = "paper.";
   const read = async (key, fallback) => gm ? GM_getValue(key, fallback)
     : (await api.storage.local.get(key))[key] ?? fallback;
@@ -448,17 +446,34 @@
   };
   // A script manager may only notify other tabs. Deliver local choices
   // immediately, while retaining notifications from other pages.
-  const subscribers = new Set();
-  const listen = cb => {
-    if (gm) {
+  const preference = (key, fallback, choices) => {
+    const normalize = value => choices.includes(value) ? value : fallback;
+    const subscribers = new Set();
+    const notify = value => {
+      const choice = normalize(value);
+      for (const cb of subscribers) cb(choice);
+    };
+    const listen = cb => {
+      const first = !subscribers.size;
       subscribers.add(cb);
-      if (typeof GM_addValueChangeListener === "function") GM_addValueChangeListener(flag, (_k, _v, v, remote) => {
-        if (remote) cb(validMode(v));
+      if (!first) return;
+      if (gm) {
+        if (typeof GM_addValueChangeListener === "function") GM_addValueChangeListener(key, (_k, _v, v, remote) => {
+          if (remote) notify(v);
+        });
+      } else api.storage.onChanged.addListener((changes, area) => {
+        if (area === "local" && changes[key]) notify(changes[key].newValue);
       });
-    } else api.storage.onChanged.addListener((changes, area) => {
-      if (area === "local" && changes[flag]) cb(validMode(changes[flag].newValue));
-    });
+    };
+    const set = async value => {
+      const choice = normalize(value);
+      await write(key, choice);
+      if (gm) notify(choice);
+    };
+    return { get: async () => normalize(await read(key, fallback)), set, listen };
   };
+  const mode = preference("venue.mode", "rank", ["rank", "blind", "off"]);
+  const theme = preference("venue.theme", "system", ["system", "light", "dark"]);
   const stats = (items, now = Date.now()) => {
     const mean = values => values.length ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1) : "–";
     const reviewed = items.filter(r => r.follow);
@@ -486,13 +501,10 @@
       aiCloser: comparison.filter(e => distance(e,"ai") < distance(e,"score")).length
     };
   };
-  globalThis.BlindModel = Object.freeze({ gm, api, zh, t, mode: async () => validMode(await read(flag, "rank")),
-    setMode: async value => {
-      const mode = validMode(value);
-      await write(flag, mode);
-      if (gm) for (const listener of subscribers) listener(mode);
-    }, listen, keyFor, articleURL, dueDate,
-    all, get, first, revisit, remove, stats });
+  globalThis.BlindModel = Object.freeze({ gm, api, zh, t,
+    mode: mode.get, setMode: mode.set, listen: mode.listen,
+    theme: theme.get, setTheme: theme.set, listenTheme: theme.listen,
+    keyFor, articleURL, dueDate, all, get, first, revisit, remove, stats });
 })();
 
 ;
@@ -509,20 +521,34 @@
     if (text != null) el.textContent = text;
     return el;
   };
+  const watchTheme = async update => {
+    // Ignore a startup read if a newer preference arrived in the meantime.
+    let changed = false;
+    M.listenTheme(value => { changed = true; update(value); });
+    const value = await M.theme().catch(() => "system");
+    if (!changed) update(value);
+  };
+  const darkPalette = `
+    color-scheme:dark;--surface:#191d2b;--soft:#242c3c;--ink:#f1f4ff;--muted:#bac6df;--line:#45506a;
+    --accent:#bfcbff;--on:#15224c;--hint:#293054;--mint:#16463c;--green:#a8f0dc;
+    --danger:#ffb7b5;--hover:1.15;--float:var(--accent)`;
   const style = `
-    :host{all:initial;color-scheme:light dark;--surface:#fff;--soft:#f3f5fa;--ink:#171f3d;--muted:#536080;
+    :host{all:initial;color-scheme:light;--surface:#fff;--soft:#f3f5fa;--ink:#171f3d;--muted:#536080;
       --line:#d7deeb;--accent:#303972;--on:#fff;--hint:#e9edff;--mint:#def8ee;--green:#135843;
+      --danger:#ae2529;--hover:.94;--float:#293267;
       color:var(--ink);font:400 14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;direction:ltr}
+    :host([data-venue-theme=dark]){${darkPalette}}
+    @media(prefers-color-scheme:dark){:host([data-venue-theme=system]){${darkPalette}}}
     *{box-sizing:border-box} [hidden]{display:none!important}
     button,select,input,textarea{font:inherit;color:inherit}button,summary{cursor:pointer}
     :focus-visible{outline:3px solid #4587e7;outline-offset:3px}
     button{display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:36px;font-weight:600;
       border:1px solid transparent;background:var(--soft);border-radius:10px;padding:7px 13px;line-height:1.3}
-    button:hover{filter:brightness(.94);border-color:var(--muted)}
+    button:hover{filter:brightness(var(--hover));border-color:var(--muted)}
     button:disabled{cursor:wait;opacity:.7}
     button.primary{background:var(--accent);color:var(--on)}
     .small{font-size:13px;min-height:30px;padding:5px 10px}
-    .quiet{background:none;color:var(--accent)} .danger{color:#ae2529}
+    .quiet{background:none;color:var(--accent)} .danger{color:var(--danger)}
     .trigger{font-size:13px;color:var(--accent);background:var(--hint);border:1px solid var(--line);
       min-height:28px;border-radius:50px;padding:4px 11px;vertical-align:middle;white-space:nowrap}
     .shown{background:var(--mint);color:var(--green)}
@@ -530,7 +556,7 @@
     :host{--book-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%20role%3D%22img%22%20aria-labelledby%3D%22title%22%3E%3Ctitle%20id%3D%22title%22%3EVenueRank%20Lens%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22indigo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.4%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23505fa3%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23303972%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23222855%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22paper%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%22.25%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23f0faff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d1e7f7%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22mint%22%20x1%3D%220%22%20y1%3D%22.4%22%20x2%3D%221%22%20y2%3D%22.05%22%3E%3Cstop%20stop-color%3D%22%2377d9c7%22%2F%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23a8f0dc%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cbfce6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20id%3D%22tile%22%20fill%3D%22url(%23indigo)%22%20d%3D%22M173%206H339C402%206%20434%2010%20463%2037S506%20101%20506%20173V339C506%20411%20492%20448%20463%20475S402%20506%20339%20506H173C110%20506%2078%20502%2049%20475S6%20411%206%20339V173C6%20101%2020%2064%2049%2037S110%206%20173%206Z%22%2F%3E%3Cg%20id%3D%22book%22%3E%3Cpath%20fill%3D%22%2383dfcd%22%20d%3D%22M92%20164V344C151%20341%20205%20352%20256%20380C307%20352%20361%20341%20420%20344V164Q437%20164%20437%20183V351Q437%20371%20417%20370C355%20366%20311%20380%20276%20397Q256%20407%20236%20397C201%20380%20157%20366%2095%20370Q75%20371%2075%20351V183Q75%20164%2092%20164Z%22%2F%3E%3Cpath%20fill%3D%22url(%23paper)%22%20d%3D%22M109%20137Q109%20118%20128%20118C176%20117%20219%20130%20248%20153V358C217%20337%20174%20326%20127%20326Q109%20326%20109%20308Z%22%2F%3E%3Cpath%20fill%3D%22url(%23mint)%22%20d%3D%22M403%20137Q403%20118%20384%20118C336%20117%20293%20130%20264%20153V358C295%20337%20338%20326%20385%20326Q403%20326%20403%20308Z%22%2F%3E%3Crect%20fill%3D%22%23303972%22%20x%3D%22135%22%20y%3D%22202%22%20width%3D%22242%22%20height%3D%2256%22%20rx%3D%2216%22%20transform%3D%22rotate(-7%20256%20230)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
     .trigger i,.brand i,.float i{display:inline-block;flex:none;height:17px;width:17px;
       background:var(--book-icon) center/contain no-repeat}
-    .float{background:#293267;color:white;padding:10px 15px;font-size:13px;min-height:40px;
+    .float{background:var(--float);color:var(--on);padding:10px 15px;font-size:13px;min-height:40px;
       border-radius:32px;box-shadow:0 4px 18px #14204e30,0 0 0 1px #ffffff40}
     .float i{width:21px;height:21px}
     dialog{margin:auto;width:min(570px,calc(100vw - 24px));max-width:none;padding:0;border:1px solid var(--line);
@@ -578,10 +604,6 @@
     .entry{border-top:1px solid var(--line);padding:14px 0}
     a{color:var(--accent);font-weight:600}
     #error{background:var(--soft);color:var(--ink);padding:12px;border-radius:8px}
-    @media(prefers-color-scheme:dark){
-      :host{--surface:#191d2b;--soft:#242c3c;--ink:#f1f4ff;--muted:#bac6df;--line:#45506a;
-        --accent:#bfcbff;--on:#15224c;--hint:#293054;--mint:#16463c;--green:#a8f0dc}
-      button:hover{filter:brightness(1.15)}.danger{color:#ffb7b5}}
     @media(max-width:480px){main{padding:17px}header{padding:9px 16px}h2{font-size:19px}.stats{gap:5px}
       .stats div{padding:8px}.primary{flex:1 1 auto}}
     @media(forced-colors:active){.rating input:checked+span{outline:3px solid Highlight}button{border:1px solid ButtonText}}
@@ -914,7 +936,7 @@
     };
     return {host, floating, notebook, review, close, isOpen: () => dialog.open, showError};
   }
-  globalThis.BlindUI = Object.freeze({create, makeTrigger});
+  globalThis.BlindUI = Object.freeze({create, makeTrigger, watchTheme});
 })();
 
 ;
@@ -926,8 +948,14 @@
   const sites = globalThis.BlindSites;
   const { t } = M;
   let enabled = false, frame = 0, screen, observer, ready = false;
+  let theme = "system";
   let previousURL = location.href;
   const entries = new Map();
+  const applyTheme = value => {
+    theme = value;
+    if (screen) screen.host.dataset.venueTheme = theme;
+    for (const item of entries.values()) item.host.dataset.venueTheme = theme;
+  };
   const valid = p => enabled && p.root.isConnected && entries.get(p.root)?.paper === p;
   const details = p => {
     if (!valid(p)) throw Error(t("This result changed. Reopen it on the page.", "页面结果已变化，请重新打开。"));
@@ -967,6 +995,7 @@
   const attach = p => {
     const host = document.createElement("span");
     host.setAttribute("data-blind-scholar","paper");
+    host.dataset.venueTheme = theme;
     host.style.cssText = "display:inline-block!important;vertical-align:middle!important;margin:3px 5px 3px 0!important;max-width:100%!important";
     const item = {host, paper:p};
     item.label = globalThis.BlindUI.makeTrigger(host, async () => {
@@ -1013,6 +1042,7 @@
   const start = () => {
     if (!document.body || ready) return;
     screen = globalThis.BlindUI.create({reveal,details,valid});
+    screen.host.dataset.venueTheme = theme;
     observer = new MutationObserver(changes => {
       if (changes.some(c => !c.target.closest?.("[data-blind-scholar]"))) queue();
     });
@@ -1025,7 +1055,7 @@
   const boot = async () => {
     let changed = false;
     M.listen(mode => { changed = true; apply(mode); });
-    const mode = await M.mode().catch(() => "off");
+    const [mode] = await Promise.all([M.mode().catch(() => "off"), globalThis.BlindUI.watchTheme(applyTheme)]);
     if (!changed) enabled = mode === "blind";
     if (!document.documentElement) {
       await new Promise(resolve => {
@@ -1058,6 +1088,14 @@
         });
       }
       GM_registerMenuCommand("VenueRank Lens · " + t("Reading journal","阅读日志"),openJournal);
+      for (const [choice, label] of [
+        ["system", t("System","跟随系统")], ["light", t("Light","浅色")], ["dark", t("Dark","深色")]
+      ]) {
+        GM_registerMenuCommand("VenueRank Lens · " + t("Appearance","外观") + " · " + label, async () => {
+          try { await M.setTheme(choice); }
+          catch (error) { screen?.showError(error); }
+        });
+      }
     } else {
       M.api.runtime.onMessage.addListener((message, sender, reply) => {
         if (sender.id !== M.api.runtime.id || !ready) return;
@@ -1083,7 +1121,7 @@
   }
   if (["scholar.google.com", "dl.acm.org", "ieeexplore.ieee.org", "dblp.org", "dblp.uni-trier.de"].includes(location.hostname)) {
     const run = () => {
-      GM_addStyle(".ccf-lens-details {\n  display: inline-block;\n  box-sizing: border-box;\n  max-width: calc(100% - 0.7em);\n  margin-inline: 0.35em;\n  vertical-align: baseline;\n  color-scheme: light dark;\n  color: CanvasText;\n  font: 400 max(13px, 0.8125rem)/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  text-align: start;\n  white-space: normal;\n}\n\n.ccf-lens-details[open] {\n  vertical-align: text-top;\n}\n\n.ccf-lens-summary {\n  position: relative;\n  display: flex;\n  box-sizing: border-box;\n  min-height: 28px;\n  padding-inline-end: 1.6em;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.25em;\n  cursor: pointer;\n  list-style: none;\n}\n\n.ccf-lens-summary::-webkit-details-marker {\n  display: none;\n}\n\n.ccf-lens-summary:focus-visible {\n  outline: 2px solid Highlight;\n  outline-offset: 1px;\n  border-radius: 0.45em;\n  background: Canvas;\n}\n\n/* Keep the disclosure indicator visible even when a dark system uses a light site. */\n.ccf-lens-chevron {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  display: grid;\n  place-items: center;\n  width: 1.35em;\n  height: 1.35em;\n  border-radius: 50%;\n  background: Canvas;\n  color: CanvasText;\n}\n\n.ccf-lens-summary:hover .ccf-lens-chevron {\n  outline: 1px solid currentColor;\n}\n\n.ccf-lens-chevron::after {\n  content: \"\";\n  box-sizing: content-box;\n  width: 0.42em;\n  height: 0.42em;\n  border: solid currentColor;\n  border-width: 0 1.5px 1.5px 0;\n  transform: translateY(-0.12em) rotate(45deg);\n}\n\n.ccf-lens-details[open] > .ccf-lens-summary .ccf-lens-chevron::after {\n  transform: translateY(0.12em) rotate(225deg);\n}\n\n.ccf-lens-badge {\n  display: inline-block;\n  box-sizing: border-box;\n  max-width: 100%;\n  padding: 0.08em 0.55em;\n  border: 1px solid currentColor;\n  border-color: color-mix(in srgb, currentColor 45%, transparent);\n  border-radius: 999px;\n  background: var(--ccf-lens-background, Canvas);\n  color: var(--ccf-lens-color, CanvasText);\n  font-weight: 700;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-badge.ccf-lens-ambiguous {\n  color: CanvasText;\n  background: Canvas;\n  border: 1px dashed currentColor;\n  font-weight: 600;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list {\n  position: static;\n  box-sizing: border-box;\n  max-width: min(100%, 52em);\n  margin: 0.3em 0 0;\n  padding: 0.4em 0.55em 0.4em 1.7em;\n  border: 1px solid currentColor;\n  border-radius: 0.4em;\n  background: Canvas;\n  color: CanvasText;\n  list-style: disc outside;\n  text-align: start;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list > li {\n  display: list-item;\n  color: inherit;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list > li + li {\n  margin-top: 0.35em;\n}\n\n.ccf-lens-ccf-rank-a { --ccf-lens-color: #9c2118; --ccf-lens-background: #fff0ee; }\n.ccf-lens-ccf-rank-b { --ccf-lens-color: #843905; --ccf-lens-background: #fff2de; }\n.ccf-lens-ccf-rank-c { --ccf-lens-color: #055a3d; --ccf-lens-background: #e5f7ec; }\n.ccf-lens-core-rank-a-star { --ccf-lens-color: #5724c7; --ccf-lens-background: #f1eafd; }\n.ccf-lens-core-rank-a { --ccf-lens-color: #1447a8; --ccf-lens-background: #eaf2ff; }\n.ccf-lens-core-rank-b,\n.ccf-lens-core-rank-au-b { --ccf-lens-color: #07575f; --ccf-lens-background: #e4f6f7; }\n.ccf-lens-core-rank-c,\n.ccf-lens-core-rank-au-c { --ccf-lens-color: #3e495c; --ccf-lens-background: #eff2f6; }\n.ccf-lens-th-rank-a { --ccf-lens-color: #70281c; --ccf-lens-background: #fceee8; }\n.ccf-lens-th-rank-b { --ccf-lens-color: #861b55; --ccf-lens-background: #fcebf5; }\n\n@media (prefers-color-scheme: dark) {\n  .ccf-lens-ccf-rank-a { --ccf-lens-color: #ffaaa2; --ccf-lens-background: #401d1d; }\n  .ccf-lens-ccf-rank-b { --ccf-lens-color: #ffc776; --ccf-lens-background: #3f290e; }\n  .ccf-lens-ccf-rank-c { --ccf-lens-color: #80e2af; --ccf-lens-background: #123629; }\n  .ccf-lens-core-rank-a-star { --ccf-lens-color: #d2b9ff; --ccf-lens-background: #30204b; }\n  .ccf-lens-core-rank-a { --ccf-lens-color: #a8c7ff; --ccf-lens-background: #1b2e50; }\n  .ccf-lens-core-rank-b,\n  .ccf-lens-core-rank-au-b { --ccf-lens-color: #90e3e7; --ccf-lens-background: #15363c; }\n  .ccf-lens-core-rank-c,\n  .ccf-lens-core-rank-au-c { --ccf-lens-color: #e0e5ef; --ccf-lens-background: #2b3241; }\n  .ccf-lens-th-rank-a { --ccf-lens-color: #ffc1b2; --ccf-lens-background: #41251f; }\n  .ccf-lens-th-rank-b { --ccf-lens-color: #ffb7dc; --ccf-lens-background: #421c36; }\n}\n\n@media (prefers-contrast: more), (forced-colors: active) {\n  .ccf-lens-details .ccf-lens-badge {\n    color: CanvasText;\n    background: Canvas;\n    border-color: currentColor;\n  }\n}\n");
+      GM_addStyle(".ccf-lens-details {\n  display: inline-block;\n  box-sizing: border-box;\n  max-width: calc(100% - 0.7em);\n  margin-inline: 0.35em;\n  vertical-align: baseline;\n  color-scheme: light dark;\n  color: CanvasText;\n  font: 400 max(13px, 0.8125rem)/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  text-align: start;\n  white-space: normal;\n}\n\n.ccf-lens-details[data-venue-theme=\"light\"] { color-scheme: light; }\n.ccf-lens-details[data-venue-theme=\"dark\"] { color-scheme: dark; }\n\n.ccf-lens-details[open] {\n  vertical-align: text-top;\n}\n\n.ccf-lens-summary {\n  position: relative;\n  display: flex;\n  box-sizing: border-box;\n  min-height: 28px;\n  padding-inline-end: 1.6em;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.25em;\n  cursor: pointer;\n  list-style: none;\n}\n\n.ccf-lens-summary::-webkit-details-marker {\n  display: none;\n}\n\n.ccf-lens-summary:focus-visible {\n  outline: 2px solid Highlight;\n  outline-offset: 1px;\n  border-radius: 0.45em;\n  background: Canvas;\n}\n\n/* Keep the disclosure indicator visible even when a dark system uses a light site. */\n.ccf-lens-chevron {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  display: grid;\n  place-items: center;\n  width: 1.35em;\n  height: 1.35em;\n  border-radius: 50%;\n  background: Canvas;\n  color: CanvasText;\n}\n\n.ccf-lens-summary:hover .ccf-lens-chevron {\n  outline: 1px solid currentColor;\n}\n\n.ccf-lens-chevron::after {\n  content: \"\";\n  box-sizing: content-box;\n  width: 0.42em;\n  height: 0.42em;\n  border: solid currentColor;\n  border-width: 0 1.5px 1.5px 0;\n  transform: translateY(-0.12em) rotate(45deg);\n}\n\n.ccf-lens-details[open] > .ccf-lens-summary .ccf-lens-chevron::after {\n  transform: translateY(0.12em) rotate(225deg);\n}\n\n.ccf-lens-badge {\n  display: inline-block;\n  box-sizing: border-box;\n  max-width: 100%;\n  padding: 0.08em 0.55em;\n  border: 1px solid currentColor;\n  border-color: color-mix(in srgb, currentColor 45%, transparent);\n  border-radius: 999px;\n  background: var(--ccf-lens-background, Canvas);\n  color: var(--ccf-lens-color, CanvasText);\n  font-weight: 700;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-badge.ccf-lens-ambiguous {\n  color: CanvasText;\n  background: Canvas;\n  border: 1px dashed currentColor;\n  font-weight: 600;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list {\n  position: static;\n  box-sizing: border-box;\n  max-width: min(100%, 52em);\n  margin: 0.3em 0 0;\n  padding: 0.4em 0.55em 0.4em 1.7em;\n  border: 1px solid currentColor;\n  border-radius: 0.4em;\n  background: Canvas;\n  color: CanvasText;\n  list-style: disc outside;\n  text-align: start;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list > li {\n  display: list-item;\n  color: inherit;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list > li + li {\n  margin-top: 0.35em;\n}\n\n.ccf-lens-ccf-rank-a { --ccf-lens-color: #9c2118; --ccf-lens-background: #fff0ee; }\n.ccf-lens-ccf-rank-b { --ccf-lens-color: #843905; --ccf-lens-background: #fff2de; }\n.ccf-lens-ccf-rank-c { --ccf-lens-color: #055a3d; --ccf-lens-background: #e5f7ec; }\n.ccf-lens-core-rank-a-star { --ccf-lens-color: #5724c7; --ccf-lens-background: #f1eafd; }\n.ccf-lens-core-rank-a { --ccf-lens-color: #1447a8; --ccf-lens-background: #eaf2ff; }\n.ccf-lens-core-rank-b,\n.ccf-lens-core-rank-au-b { --ccf-lens-color: #07575f; --ccf-lens-background: #e4f6f7; }\n.ccf-lens-core-rank-c,\n.ccf-lens-core-rank-au-c { --ccf-lens-color: #3e495c; --ccf-lens-background: #eff2f6; }\n.ccf-lens-th-rank-a { --ccf-lens-color: #70281c; --ccf-lens-background: #fceee8; }\n.ccf-lens-th-rank-b { --ccf-lens-color: #861b55; --ccf-lens-background: #fcebf5; }\n\n.ccf-lens-ccf-rank-a { --ccf-lens-dark-color: #ffaaa2; --ccf-lens-dark-background: #401d1d; }\n.ccf-lens-ccf-rank-b { --ccf-lens-dark-color: #ffc776; --ccf-lens-dark-background: #3f290e; }\n.ccf-lens-ccf-rank-c { --ccf-lens-dark-color: #80e2af; --ccf-lens-dark-background: #123629; }\n.ccf-lens-core-rank-a-star { --ccf-lens-dark-color: #d2b9ff; --ccf-lens-dark-background: #30204b; }\n.ccf-lens-core-rank-a { --ccf-lens-dark-color: #a8c7ff; --ccf-lens-dark-background: #1b2e50; }\n.ccf-lens-core-rank-b,\n.ccf-lens-core-rank-au-b { --ccf-lens-dark-color: #90e3e7; --ccf-lens-dark-background: #15363c; }\n.ccf-lens-core-rank-c,\n.ccf-lens-core-rank-au-c { --ccf-lens-dark-color: #e0e5ef; --ccf-lens-dark-background: #2b3241; }\n.ccf-lens-th-rank-a { --ccf-lens-dark-color: #ffc1b2; --ccf-lens-dark-background: #41251f; }\n.ccf-lens-th-rank-b { --ccf-lens-dark-color: #ffb7dc; --ccf-lens-dark-background: #421c36; }\n\n.ccf-lens-details[data-venue-theme=\"dark\"] .ccf-lens-badge {\n  --ccf-lens-color: var(--ccf-lens-dark-color, CanvasText);\n  --ccf-lens-background: var(--ccf-lens-dark-background, Canvas);\n}\n\n@media (prefers-color-scheme: dark) {\n  .ccf-lens-details:not([data-venue-theme=\"light\"]) .ccf-lens-badge {\n    --ccf-lens-color: var(--ccf-lens-dark-color, CanvasText);\n    --ccf-lens-background: var(--ccf-lens-dark-background, Canvas);\n  }\n}\n\n@media (prefers-contrast: more), (forced-colors: active) {\n  .ccf-lens-details .ccf-lens-badge {\n    color: CanvasText;\n    background: Canvas;\n    border-color: currentColor;\n  }\n}\n");
 
 // WebExtension/catalog.js
 // Generated only from the official CCF seventh-edition PDF.
@@ -1438,6 +1476,7 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
   ];
   const rankClass = (rank) => rank.replace("A*", "a-star").replace("Australasian ", "au-").toLowerCase();
   const rankLabel = (rank) => rank.replace(/^Australasian (.)$/, "$1 (AU)");
+  let theme = "system";
 
   const renderBadges = (rankings) => {
     const groups = rankSources.filter(([source]) => rankings[source].length);
@@ -1445,6 +1484,7 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
 
     const details = document.createElement("details");
     details.className = "ccf-lens-details";
+    details.setAttribute("data-venue-theme", theme);
     details.lang = chinese ? "zh-Hans" : "en";
     const summary = document.createElement("summary");
     summary.className = "ccf-lens-summary";
@@ -1661,6 +1701,23 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
   if (!model) {
     applyMode("rank");
     return;
+  }
+  if (model.theme && model.listenTheme) {
+    // Preserve focus and disclosure state when the user changes appearance.
+    const applyTheme = value => {
+      theme = value === "dark" || value === "light" ? value : "system";
+      for (const { badges } of venueDisplays.values()) {
+        badges?.setAttribute("data-venue-theme", theme);
+      }
+    };
+    let changed = false;
+    model.listenTheme(value => {
+      changed = true;
+      applyTheme(value);
+    });
+    model.theme().catch(() => "system").then(value => {
+      if (!changed) applyTheme(value);
+    });
   }
   model.listen(applyMode);
   // A mode change received during startup takes priority over the old read.

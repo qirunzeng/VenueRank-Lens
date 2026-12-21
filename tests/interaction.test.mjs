@@ -7,7 +7,7 @@ import { readFile, mkdtemp, rm, mkdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("../",import.meta.url));
 const demo = `<!doctype html><html lang="en"><meta charset="utf-8">
@@ -53,6 +53,46 @@ test("end-to-end reading, reveal, follow-up and data controls", {
   const script = await readFile(join(root,"dist/ccf-lens.user.js"),"utf8");
   const images = process.env.BLIND_SCREENSHOTS;
   if (images) await mkdir(images,{recursive:true});
+  await t.test("popup can grow from a 66px host and follows or overrides the OS appearance", async () => {
+    for (const lang of ["en-US", "zh-CN"]) {
+      const page = await browser.newPage({viewport:{width:66,height:600},locale:lang,colorScheme:"dark"});
+      page.setDefaultTimeout(3000);
+      await page.addInitScript(() => {
+        window.browser = {
+          action:{getUserSettings:async()=>({isOnToolbar:false})},
+          storage:{local:{
+            get:async()=>({"venue.theme":localStorage.theme}),
+            set:async data=>{localStorage.theme=data["venue.theme"];}
+          }},
+          tabs:{query:async()=>[]}
+        };
+      });
+      await page.goto(pathToFileURL(join(dir,"WebExtension","popup.html")).href);
+      const root = page.locator("html");
+      const theme = page.locator("#theme");
+      const palette = () => root.evaluate(x=>getComputedStyle(x).colorScheme);
+      await page.locator("#pin-hint").waitFor();
+      const natural = await root.evaluate(x=>x.scrollWidth);
+      assert.ok(natural>=320 && natural<=460, "popup must advertise its natural width to Chrome");
+      await page.setViewportSize({width:natural,height:600});
+      assert.ok(await page.locator("h1").evaluate(h=>h.offsetHeight < 2*parseFloat(getComputedStyle(h).lineHeight)));
+      assert.ok(await root.evaluate(x=>x.scrollWidth===innerWidth && document.body.offsetHeight<=600));
+      assert.equal(await palette(),"dark");
+      await theme.selectOption("light");
+      assert.equal(await palette(),"light");
+      await page.reload();
+      await page.locator("#theme:enabled").waitFor();
+      assert.equal(await palette(),"light");
+      await page.emulateMedia({colorScheme:"light"});
+      await theme.selectOption("dark");
+      assert.equal(await palette(),"dark");
+      await theme.selectOption("system");
+      assert.equal(await palette(),"light");
+      await page.emulateMedia({colorScheme:"dark"});
+      await page.waitForFunction(()=>getComputedStyle(document.documentElement).colorScheme==="dark");
+      await page.close();
+    }
+  });
   for (const gm of [false,true]) {
     await t.test(gm ? "userscript" : "extension package",async () => {
       const ctx = await browser.newContext({viewport:{width:1280,height:800}, locale:"en-US"});
@@ -107,6 +147,16 @@ test("end-to-end reading, reveal, follow-up and data controls", {
       assert.equal(await items.count(),0);
       await setMode("blind");
       await items.first().waitFor();
+      for (const value of ["dark","light","system"]) {
+        await page.evaluate(async value => {
+          if (window.GM_setValue) {
+            const label = value[0].toUpperCase()+value.slice(1);
+            await window.menu["VenueRank Lens · Appearance · "+label]();
+          } else await window.browser.storage.local.set({"venue.theme":value});
+        },value);
+        await page.locator(`[data-blind-scholar=paper][data-venue-theme=${value}]`).first().waitFor({state:"attached"});
+        assert.equal(await badge.getAttribute("data-venue-theme"),value);
+      }
       assert.equal(await opacity(),"0");
       assert.equal(await badge.evaluate(e=>e.inert),true);
       assert.equal(await items.count(),3);

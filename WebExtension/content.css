@@ -11,6 +11,9 @@
   white-space: normal;
 }
 
+.ccf-lens-details[data-venue-theme="light"] { color-scheme: light; }
+.ccf-lens-details[data-venue-theme="dark"] { color-scheme: dark; }
+
 .ccf-lens-details[open] {
   vertical-align: text-top;
 }
@@ -133,18 +136,28 @@
 .ccf-lens-th-rank-a { --ccf-lens-color: #70281c; --ccf-lens-background: #fceee8; }
 .ccf-lens-th-rank-b { --ccf-lens-color: #861b55; --ccf-lens-background: #fcebf5; }
 
+.ccf-lens-ccf-rank-a { --ccf-lens-dark-color: #ffaaa2; --ccf-lens-dark-background: #401d1d; }
+.ccf-lens-ccf-rank-b { --ccf-lens-dark-color: #ffc776; --ccf-lens-dark-background: #3f290e; }
+.ccf-lens-ccf-rank-c { --ccf-lens-dark-color: #80e2af; --ccf-lens-dark-background: #123629; }
+.ccf-lens-core-rank-a-star { --ccf-lens-dark-color: #d2b9ff; --ccf-lens-dark-background: #30204b; }
+.ccf-lens-core-rank-a { --ccf-lens-dark-color: #a8c7ff; --ccf-lens-dark-background: #1b2e50; }
+.ccf-lens-core-rank-b,
+.ccf-lens-core-rank-au-b { --ccf-lens-dark-color: #90e3e7; --ccf-lens-dark-background: #15363c; }
+.ccf-lens-core-rank-c,
+.ccf-lens-core-rank-au-c { --ccf-lens-dark-color: #e0e5ef; --ccf-lens-dark-background: #2b3241; }
+.ccf-lens-th-rank-a { --ccf-lens-dark-color: #ffc1b2; --ccf-lens-dark-background: #41251f; }
+.ccf-lens-th-rank-b { --ccf-lens-dark-color: #ffb7dc; --ccf-lens-dark-background: #421c36; }
+
+.ccf-lens-details[data-venue-theme="dark"] .ccf-lens-badge {
+  --ccf-lens-color: var(--ccf-lens-dark-color, CanvasText);
+  --ccf-lens-background: var(--ccf-lens-dark-background, Canvas);
+}
+
 @media (prefers-color-scheme: dark) {
-  .ccf-lens-ccf-rank-a { --ccf-lens-color: #ffaaa2; --ccf-lens-background: #401d1d; }
-  .ccf-lens-ccf-rank-b { --ccf-lens-color: #ffc776; --ccf-lens-background: #3f290e; }
-  .ccf-lens-ccf-rank-c { --ccf-lens-color: #80e2af; --ccf-lens-background: #123629; }
-  .ccf-lens-core-rank-a-star { --ccf-lens-color: #d2b9ff; --ccf-lens-background: #30204b; }
-  .ccf-lens-core-rank-a { --ccf-lens-color: #a8c7ff; --ccf-lens-background: #1b2e50; }
-  .ccf-lens-core-rank-b,
-  .ccf-lens-core-rank-au-b { --ccf-lens-color: #90e3e7; --ccf-lens-background: #15363c; }
-  .ccf-lens-core-rank-c,
-  .ccf-lens-core-rank-au-c { --ccf-lens-color: #e0e5ef; --ccf-lens-background: #2b3241; }
-  .ccf-lens-th-rank-a { --ccf-lens-color: #ffc1b2; --ccf-lens-background: #41251f; }
-  .ccf-lens-th-rank-b { --ccf-lens-color: #ffb7dc; --ccf-lens-background: #421c36; }
+  .ccf-lens-details:not([data-venue-theme="light"]) .ccf-lens-badge {
+    --ccf-lens-color: var(--ccf-lens-dark-color, CanvasText);
+    --ccf-lens-background: var(--ccf-lens-dark-background, Canvas);
+  }
 }
 
 @media (prefers-contrast: more), (forced-colors: active) {

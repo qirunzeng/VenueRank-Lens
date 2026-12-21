@@ -14,7 +14,7 @@ VenueRank Lens is a browser extension by [Qirun Zeng](https://github.com/qirunze
 | **Blind** | Titles and available abstracts first. Reveal authors, affiliations, venue, available ranks, year and citation information for one paper at a time. Also works on arXiv. |
 | **Off** | The original page. Your local reading journal stays available. |
 
-Use the toolbar to change the mode across supported pages. Tampermonkey offers the same choices in its script menu. When upgrading, allow access to the supported sites you plan to use and reload existing tabs.
+Use the toolbar to change the mode across supported pages. Choose **System**, **Light** or **Dark** in **Appearance** to set the look of the popup, badges, blind review and journal independently of the website. In Chrome, open the Extensions menu and pin VenueRank Lens to keep its icon on the toolbar. Tampermonkey offers the same choices in its script menu. When upgrading, allow access to the supported sites you plan to use and reload existing tabs.
 
 ![VenueRank Lens rankings and three-mode popup beside Jinhang Zuo’s Google Scholar publications](store-listing/assets/chrome-scholar-1280x800.png)
 
@@ -31,7 +31,7 @@ This example shows six of the twenty records checked on [Jinhang Zuo’s public 
 
 Masking covers identifiable fields, with no editing of PDFs or article text. Site layouts, links, addresses, identifiers, page titles, abstracts, acknowledgments and references may still disclose clues. The tool cannot ensure anonymity. For journal entries, a supported article URL identifies the paper when possible. Otherwise the site and normalized title are used. Different versions of one paper may have separate entries, and equal titles on a site without stable links may share an entry. Use one edition per browser profile. The extension and userscript store their journals separately. Export before uninstalling.
 
-**中文使用指南**　只需安装一次。插件默认「显示等级」。切换到「盲读」后，点击标题旁的「盲读初评」，先记录判断再揭晓出处和可用的等级。也可以直接揭晓，不留记录。「关闭」会恢复网页，仍可查看本机阅读日志。日志支持半年回访、搜索、按领域和等级比较、导出及删除。arXiv 仅支持盲读。
+**中文使用指南**　只需安装一次。插件默认「显示等级」。在 Chrome 的扩展程序菜单里点击图钉即可让插件常驻工具栏。外观可选「跟随系统」「浅色」「深色」。切换到「盲读」后，点击标题旁的「盲读初评」，先记录判断再揭晓出处和可用的等级。也可以直接揭晓，不留记录。「关闭」会恢复网页，仍可查看本机阅读日志。日志支持半年回访、搜索、按领域和等级比较、导出及删除。arXiv 仅支持盲读。
 
 If VenueRank Lens saves you time, consider [starring the repository](https://github.com/qirunzeng/VenueRank-Lens) so more researchers can find it.
 

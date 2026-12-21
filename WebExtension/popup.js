@@ -7,6 +7,11 @@
   const t = (en, cn) => zh ? cn : en;
   const byId = id => document.querySelector("#" + id);
   const key = "venue.mode";
+  const themeKey = "venue.theme";
+  const theme = byId("theme");
+  const themeError = byId("theme-error");
+  const systemDark = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
+  let appearance;
   const options = ["rank", "blind", "off"];
   const normalize = mode => options.includes(mode) ? mode : "rank";
   const controls = byId("mode-control");
@@ -26,6 +31,11 @@
     byId("label-blind").textContent = "盲读";
     byId("label-off").textContent = "关闭";
     byId("journal-label").textContent = "阅读日志";
+    byId("theme-label").textContent = "外观";
+    byId("theme-system").textContent = "跟随系统";
+    byId("theme-light").textContent = "浅色";
+    byId("theme-dark").textContent = "深色";
+    byId("pin-hint").textContent = "在浏览器的「扩展程序」菜单中固定 VenueRank Lens，即可让图标常驻工具栏。";
     hide.textContent = "重新隐藏全部出处";
     sites.setAttribute("aria-label", "支持的网站");
     byId("arxiv").textContent = "arXiv（仅盲读）";
@@ -33,6 +43,39 @@
     byId("report-link").textContent = "反馈问题";
     byId("privacy-link").textContent = "隐私政策";
     document.querySelector(".privacy").textContent = "设置和评价仅保存在本地。";
+  }
+
+  function applyTheme(value) {
+    appearance = ["light", "dark"].includes(value) ? value : "system";
+    theme.value = appearance;
+    document.documentElement.dataset.palette = appearance === "system"
+      ? (systemDark?.matches ? "dark" : "light") : appearance;
+  }
+  systemDark?.addEventListener("change", () => {
+    if (appearance === "system") applyTheme(appearance);
+  });
+  theme.onchange = async () => {
+    const previous = appearance;
+    applyTheme(theme.value);
+    theme.disabled = true;
+    themeError.hidden = true;
+    try {
+      await api.storage.local.set({ [themeKey]: appearance });
+    } catch {
+      applyTheme(previous);
+      themeError.textContent = t("Couldn’t save appearance. Try again.", "无法保存外观设置，请重试。");
+      themeError.hidden = false;
+    } finally {
+      theme.disabled = false;
+    }
+  };
+
+  async function checkPin() {
+    // Only Chromium exposes this setting. Other browsers manage the toolbar differently.
+    try {
+      const settings = await api?.action?.getUserSettings?.();
+      byId("pin-hint").hidden = settings?.isOnToolbar !== false;
+    } catch { /* The popup works independently of pin support. */ }
   }
 
   function show(title, message = "", { links = false, ranks = false, canHide = false } = {}) {
@@ -183,13 +226,17 @@
     checking();
     try {
       api.storage.onChanged?.addListener((changes, area) => {
-        if (area !== "local" || !changes[key] || saving) return;
+        if (area !== "local") return;
+        if (changes[themeKey]) applyTheme(changes[themeKey].newValue);
+        if (!changes[key] || saving) return;
         const mode = normalize(changes[key].newValue);
         if (mode === current) return;
         select(mode);
         refresh(mode);
       });
-      const saved = await api.storage.local.get(key);
+      const saved = await api.storage.local.get([key, themeKey]);
+      if (!appearance) applyTheme(saved[themeKey]);
+      theme.disabled = false;
       if (current) return;
       select(normalize(saved[key]));
       await refresh(current);
@@ -198,5 +245,6 @@
         t("Reopen VenueRank Lens to try again.", "请重新打开 VenueRank Lens 后重试。"));
     }
   }
+  checkPin();
   start();
 })();

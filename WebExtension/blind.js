@@ -4,8 +4,14 @@
   const sites = globalThis.BlindSites;
   const { t } = M;
   let enabled = false, frame = 0, screen, observer, ready = false;
+  let theme = "system";
   let previousURL = location.href;
   const entries = new Map();
+  const applyTheme = value => {
+    theme = value;
+    if (screen) screen.host.dataset.venueTheme = theme;
+    for (const item of entries.values()) item.host.dataset.venueTheme = theme;
+  };
   const valid = p => enabled && p.root.isConnected && entries.get(p.root)?.paper === p;
   const details = p => {
     if (!valid(p)) throw Error(t("This result changed. Reopen it on the page.", "页面结果已变化，请重新打开。"));
@@ -45,6 +51,7 @@
   const attach = p => {
     const host = document.createElement("span");
     host.setAttribute("data-blind-scholar","paper");
+    host.dataset.venueTheme = theme;
     host.style.cssText = "display:inline-block!important;vertical-align:middle!important;margin:3px 5px 3px 0!important;max-width:100%!important";
     const item = {host, paper:p};
     item.label = globalThis.BlindUI.makeTrigger(host, async () => {
@@ -91,6 +98,7 @@
   const start = () => {
     if (!document.body || ready) return;
     screen = globalThis.BlindUI.create({reveal,details,valid});
+    screen.host.dataset.venueTheme = theme;
     observer = new MutationObserver(changes => {
       if (changes.some(c => !c.target.closest?.("[data-blind-scholar]"))) queue();
     });
@@ -103,7 +111,7 @@
   const boot = async () => {
     let changed = false;
     M.listen(mode => { changed = true; apply(mode); });
-    const mode = await M.mode().catch(() => "off");
+    const [mode] = await Promise.all([M.mode().catch(() => "off"), globalThis.BlindUI.watchTheme(applyTheme)]);
     if (!changed) enabled = mode === "blind";
     if (!document.documentElement) {
       await new Promise(resolve => {
@@ -136,6 +144,14 @@
         });
       }
       GM_registerMenuCommand("VenueRank Lens · " + t("Reading journal","阅读日志"),openJournal);
+      for (const [choice, label] of [
+        ["system", t("System","跟随系统")], ["light", t("Light","浅色")], ["dark", t("Dark","深色")]
+      ]) {
+        GM_registerMenuCommand("VenueRank Lens · " + t("Appearance","外观") + " · " + label, async () => {
+          try { await M.setTheme(choice); }
+          catch (error) { screen?.showError(error); }
+        });
+      }
     } else {
       M.api.runtime.onMessage.addListener((message, sender, reply) => {
         if (sender.id !== M.api.runtime.id || !ready) return;
