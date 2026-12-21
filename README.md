@@ -1,3 +1,5 @@
+<img src="WebExtension/icons/icon-128.png" alt="" width="80" height="80">
+
 # VenueRank Lens for Safari, Chrome, Edge, and Tampermonkey
 
 [![CI](https://github.com/qirunzeng/VenueRank-Lens/actions/workflows/ci.yml/badge.svg)](https://github.com/qirunzeng/VenueRank-Lens/actions/workflows/ci.yml)
@@ -13,6 +15,10 @@ VenueRank Lens is a browser extension by [Qirun Zeng](https://github.com/qirunze
 | **Off** | The original page. Your local reading journal stays available. |
 
 Use the toolbar to change the mode across supported pages. Tampermonkey offers the same choices in its script menu. When upgrading, allow access to the supported sites you plan to use and reload existing tabs.
+
+![VenueRank Lens rankings and three-mode popup beside Jinhang Zuo’s Google Scholar publications](store-listing/assets/chrome-scholar-1280x800.png)
+
+This example shows six of the twenty records checked on [Jinhang Zuo’s public Google Scholar profile](https://scholar.google.com/citations?user=W3YHD10AAAAJ&hl=en) on December 21, 2026. Citation counts and results will change.
 
 ## Blind reading and follow-ups
 
@@ -107,6 +113,8 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer \
 ```
 
 ## Verify
+
+The master artwork is [brand/icon.svg](brand/icon.svg). After changing it, run `node brand/render-icons.cjs` with Sharp 0.35.6 and rebuild the distributions to update the browser, embedded interface, Safari and userscript icons together.
 
 ```bash
 python3 -m unittest discover -s tests

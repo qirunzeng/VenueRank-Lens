@@ -26,11 +26,13 @@
     .trigger{font-size:13px;color:var(--accent);background:var(--hint);border:1px solid var(--line);
       min-height:28px;border-radius:50px;padding:4px 11px;vertical-align:middle;white-space:nowrap}
     .shown{background:var(--mint);color:var(--green)}
-    .trigger i,.brand i,.float i{display:inline-block;height:13px;width:15px;background:currentColor;
-      clip-path:polygon(0 0,45% 15%,45% 100%,0 85%,0 0,55% 15%,100% 0,100% 85%,55% 100%,55% 15%)}
+    /* Generated from brand/icon.svg by brand/render-icons.cjs. */
+    :host{--book-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%20role%3D%22img%22%20aria-labelledby%3D%22title%22%3E%3Ctitle%20id%3D%22title%22%3EVenueRank%20Lens%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22indigo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.4%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23505fa3%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23303972%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23222855%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22paper%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%22.25%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23f0faff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d1e7f7%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22mint%22%20x1%3D%220%22%20y1%3D%22.4%22%20x2%3D%221%22%20y2%3D%22.05%22%3E%3Cstop%20stop-color%3D%22%2377d9c7%22%2F%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23a8f0dc%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cbfce6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20id%3D%22tile%22%20fill%3D%22url(%23indigo)%22%20d%3D%22M173%206H339C402%206%20434%2010%20463%2037S506%20101%20506%20173V339C506%20411%20492%20448%20463%20475S402%20506%20339%20506H173C110%20506%2078%20502%2049%20475S6%20411%206%20339V173C6%20101%2020%2064%2049%2037S110%206%20173%206Z%22%2F%3E%3Cg%20id%3D%22book%22%3E%3Cpath%20fill%3D%22%2383dfcd%22%20d%3D%22M92%20164V344C151%20341%20205%20352%20256%20380C307%20352%20361%20341%20420%20344V164Q437%20164%20437%20183V351Q437%20371%20417%20370C355%20366%20311%20380%20276%20397Q256%20407%20236%20397C201%20380%20157%20366%2095%20370Q75%20371%2075%20351V183Q75%20164%2092%20164Z%22%2F%3E%3Cpath%20fill%3D%22url(%23paper)%22%20d%3D%22M109%20137Q109%20118%20128%20118C176%20117%20219%20130%20248%20153V358C217%20337%20174%20326%20127%20326Q109%20326%20109%20308Z%22%2F%3E%3Cpath%20fill%3D%22url(%23mint)%22%20d%3D%22M403%20137Q403%20118%20384%20118C336%20117%20293%20130%20264%20153V358C295%20337%20338%20326%20385%20326Q403%20326%20403%20308Z%22%2F%3E%3Crect%20fill%3D%22%23303972%22%20x%3D%22135%22%20y%3D%22202%22%20width%3D%22242%22%20height%3D%2256%22%20rx%3D%2216%22%20transform%3D%22rotate(-7%20256%20230)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
+    .trigger i,.brand i,.float i{display:inline-block;flex:none;height:17px;width:17px;
+      background:var(--book-icon) center/contain no-repeat}
     .float{background:#293267;color:white;padding:10px 15px;font-size:13px;min-height:40px;
       border-radius:32px;box-shadow:0 4px 18px #14204e30,0 0 0 1px #ffffff40}
-    .float i{color:#a8f0dc}
+    .float i{width:21px;height:21px}
     dialog{margin:auto;width:min(570px,calc(100vw - 24px));max-width:none;padding:0;border:1px solid var(--line);
       max-height:min(90vh,900px);border-radius:21px;box-shadow:0 28px 100px #09103538;overflow:auto;
       background:var(--surface);color:var(--ink);overscroll-behavior:contain;text-align:start}
@@ -38,7 +40,7 @@
     header{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
       padding:12px 23px;background:var(--surface);border-bottom:1px solid var(--line)}
     .brand{display:flex;gap:9px;font-size:15px;font-weight:750;align-items:center;letter-spacing:-.3px}
-    .brand i{width:19px;height:16px;color:var(--accent)}
+    .brand i{width:28px;height:28px}
     .close{background:none;font-size:24px;padding:0;width:34px;height:34px;font-weight:400}
     main{padding:22px 25px;overflow-wrap:anywhere}
     h2,h3,p,fieldset,summary{margin:0}

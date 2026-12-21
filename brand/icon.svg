@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">VenueRank Lens</title>
+  <defs>
+    <linearGradient id="indigo" x1="0" y1="0" x2=".4" y2="1">
+      <stop stop-color="#505fa3"/>
+      <stop offset=".6" stop-color="#303972"/>
+      <stop offset="1" stop-color="#222855"/>
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2=".25">
+      <stop stop-color="#fff"/>
+      <stop offset=".72" stop-color="#f0faff"/>
+      <stop offset="1" stop-color="#d1e7f7"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1=".4" x2="1" y2=".05">
+      <stop stop-color="#77d9c7"/>
+      <stop offset=".35" stop-color="#a8f0dc"/>
+      <stop offset="1" stop-color="#cbfce6"/>
+    </linearGradient>
+  </defs>
+  <path id="tile" fill="url(#indigo)" d="M173 6H339C402 6 434 10 463 37S506 101 506 173V339C506 411 492 448 463 475S402 506 339 506H173C110 506 78 502 49 475S6 411 6 339V173C6 101 20 64 49 37S110 6 173 6Z"/>
+  <g id="book">
+    <path fill="#83dfcd" d="M92 164V344C151 341 205 352 256 380C307 352 361 341 420 344V164Q437 164 437 183V351Q437 371 417 370C355 366 311 380 276 397Q256 407 236 397C201 380 157 366 95 370Q75 371 75 351V183Q75 164 92 164Z"/>
+    <path fill="url(#paper)" d="M109 137Q109 118 128 118C176 117 219 130 248 153V358C217 337 174 326 127 326Q109 326 109 308Z"/>
+    <path fill="url(#mint)" d="M403 137Q403 118 384 118C336 117 293 130 264 153V358C295 337 338 326 385 326Q403 326 403 308Z"/>
+    <rect fill="#303972" x="135" y="202" width="242" height="56" rx="16" transform="rotate(-7 256 230)"/>
+  </g>
+</svg>

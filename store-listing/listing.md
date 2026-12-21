@@ -26,7 +26,7 @@ Your journal stores only reviews you choose to save. Revisit an idea six months 
 
 The interface supports English and Simplified Chinese, keyboard controls, and light and dark modes. Matching and journal storage run locally. No account, analytics, advertising or remote code.
 
-Masking applies to recognized fields on supported web pages. PDFs, addresses, article text and unfamiliar layouts can still reveal identifying information. Venue badges reflect the available publication details. ICORE covers conferences only. The reading examples in the screenshots use sample data.
+Masking applies to recognized fields on supported web pages. PDFs, addresses, article text and unfamiliar layouts can still reveal identifying information. Venue badges reflect the available publication details. ICORE covers conferences only. The rankings example uses public Google Scholar records. The blind review and journal examples use sample data.
 
 Created by Qirun Zeng. This independent project is not affiliated with the ranking organizations or supported websites.
 

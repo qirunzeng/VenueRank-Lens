@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import re
 import zipfile
@@ -89,6 +90,7 @@ def content_loader(group: dict) -> str:
 
 def userscript_text() -> str:
     package = manifest()
+    icon = base64.b64encode((ROOT / package["icons"]["32"]).read_bytes()).decode("ascii")
     groups = package["content_scripts"]
     matches = dict.fromkeys(pattern for group in groups for pattern in group["matches"])
     lines = [
@@ -98,6 +100,7 @@ def userscript_text() -> str:
         f"// @version      {package['version']}",
         "// @description  View CCF, ICORE and TH-CPL rankings or read papers blind and keep a private review journal.",
         "// @author       Qirun Zeng",
+        f"// @icon         data:image/png;base64,{icon}",
         "// @license      MIT",
         *(f"// @match        {pattern}" for pattern in matches),
         f"// @homepageURL  {HOMEPAGE}",

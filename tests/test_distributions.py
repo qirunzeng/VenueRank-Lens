@@ -1,3 +1,4 @@
+import base64
 import importlib.util
 import json
 import re
@@ -64,6 +65,7 @@ class DistributionTests(unittest.TestCase):
                 self.assertEqual(package["version"], self.version)
                 self.assertCountEqual(package["permissions"], ["activeTab", "storage"])
                 self.assertEqual(package["action"]["default_popup"], "WebExtension/popup.html")
+                self.assertEqual(package["action"]["default_icon"], package["icons"])
 
     def test_reproducible_outputs(self):
         rebuilt = BUILD_DISTRIBUTIONS.build(self.output / "rebuilt")
@@ -88,6 +90,9 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(fields("namespace"), ["https://github.com/qirunzeng/VenueRank-Lens"])
         self.assertEqual(fields("version"), [self.version])
         self.assertEqual(fields("author"), ["Qirun Zeng"])
+        self.assertEqual(len(fields("icon")), 1)
+        icon = fields("icon")[0].split("data:image/png;base64,", 1)[1]
+        self.assertEqual(base64.b64decode(icon), (ROOT / self.manifest["icons"]["32"]).read_bytes())
         self.assertEqual(fields("downloadURL"), [url])
         self.assertEqual(fields("updateURL"), [url])
         self.assertEqual(fields("run-at"), ["document-start"])

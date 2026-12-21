@@ -135,6 +135,7 @@
       "IEEE/CVF Conference on Computer Vision and Pattern Recognition"
     ],
     "conference:iccv": ["IEEE/CVF International Conference on Computer Vision"],
+    "conference:infocom": ["IEEE INFOCOM - IEEE Conference on Computer Communications"],
     "conference:neurips": ["Neural Information Processing Systems", "Advances in Neural Information Processing Systems"],
     "conference:chi": ["CHI Conference on Human Factors in Computing Systems", "ACM CHI Conference on Human Factors in Computing Systems"],
     "conference:www": ["The ACM Web Conference", "ACM Web Conference"],
@@ -214,6 +215,17 @@
     }
     if (isSecondaryTrack(raw)) return [];
 
+    // Scholar profile rows can end inside a volume, issue or page range,
+    // e.g. "… Systems 7 (3 …, 2023". Require a complete venue name before
+    // the numeric suffix. Never turn short labels like "ACL 2" into a match.
+    if (scholar) {
+      const volume = candidate.match(/^(.{20,}?)\s+\d{1,3}(?:\s*\(\d{1,3}\)?)?(?:,\s*\d+(?:[-–—]\d*)?)?\s*(?:\.{3}|…)?$/u);
+      if (volume) {
+        const full = named(volume[1]);
+        if (full) return [...full];
+      }
+    }
+
     // ACM DL prefixes the proceedings name with a conference code and year.
     const acm = candidate.match(/^([\w&/ .-]+?)\s*['’](\d{2})\s*:\s*(.+)$/u);
     if (acm) {
@@ -250,7 +262,8 @@
     const path = dblpPath(href);
     if (excludedPublication(href, path)) return [];
     let text = raw;
-    if (scholar && !names.has(proceedingsName(canonicalName(raw)))) {
+    if (scholar && !names.has(proceedingsName(canonicalName(raw))) &&
+        !names.has(canonicalName(cleanVenue(raw)))) {
       // A dash can also be part of an official venue name.
       const parts = raw.split(/\s+[-–—]\s+/u);
       if (parts.length >= 3) text = parts.slice(1, -1).join(" - ");

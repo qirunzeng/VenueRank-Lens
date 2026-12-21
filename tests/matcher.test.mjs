@@ -287,6 +287,30 @@ test("Scholar profile variants and two-part citations resolve the same three ran
   }
 });
 
+test("INFOCOM branded proceedings require the complete title and no secondary track", () => {
+  for (const input of [
+    "IEEE INFOCOM 2020-IEEE Conference on Computer Communications, 2194-2203, 2020",
+    "IEEE INFOCOM 2026 – IEEE Conference on Computer Communications, 1-10, 2026",
+    "J Li, C Wang - IEEE INFOCOM 2023-IEEE Conference on Computer Communications, 2023 - ieee.org"
+  ]) assert.deepEqual(badges(api.findRankings(input, true)), ["A", "A*", "A"], input);
+  for (const input of [
+    "IEEE INFOCOM 2026-IEEE Conference on Computer Communications Workshops, 1-10, 2026",
+    "IEEE INFOCOM 2020-IEEE Conference on Artificial Intelligence, 2020"
+  ]) assert.deepEqual(badges(api.findRankings(input, true)), ["", "", ""], input);
+});
+
+test("Scholar truncation inside bibliographic numbers requires an intact venue name", () => {
+  for (const [input, expected] of [
+    ["Proceedings of the ACM on Measurement and Analysis of Computing Systems 7 (3 …, 2023", ["B", "A*", "A"]],
+    ["Proceedings of the AAAI Conference on Artificial Intelligence 40 (29), 24855 …, 2026", ["A", "A*", "A"]],
+    ["Advances in Neural Information Processing Systems 36, 2024", ["A", "A*", "A"]],
+    ["ACL 2, 2025", ["", "", ""]],
+    ["AAAI 40 (29), 24855 …, 2026", ["", "", ""]],
+    ["Advances in Neural Information Processing Systems Workshops 36, 2024", ["", "", ""]],
+    ["Unknown Conference on Information Systems 7 (3 …, 2023", ["", "", ""]]
+  ]) assert.deepEqual(badges(api.findRankings(input, true)), expected, input);
+});
+
 test("a truncated Scholar suffix needs a corroborating CVF main proceedings link", () => {
   const input = "K He - … vision and pattern recognition, 2016 - cv-foundation.org";
   assert.deepEqual(badges(api.findRankings(input, true)), ["", "", ""]);
