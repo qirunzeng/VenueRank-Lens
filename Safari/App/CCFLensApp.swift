@@ -55,8 +55,8 @@ private struct SetupView: View {
                     .font(.largeTitle.bold())
 
                 Text(chinese
-                    ? "在 Google Scholar、ACM Digital Library、IEEE Xplore 和 DBLP 上查看 CCF 2026、ICORE 2026 和 TH-CPL 2019 等级。"
-                    : "See CCF 2026, ICORE 2026, and TH-CPL 2019 rankings on Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP.")
+                    ? "在工具栏切换显示等级、盲读或关闭。盲读时先评价论文，再揭晓出处。arXiv 仅支持盲读。"
+                    : "Choose Rankings, Blind or Off in the toolbar. Rate a paper before revealing its source. On arXiv, only blind reading is available.")
                     .foregroundStyle(.secondary)
 
                 Text(status)

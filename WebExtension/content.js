@@ -372,6 +372,10 @@
   const site = selectorsByHost[location.hostname];
   if (!site) return;
 
+  // The first storage read is asynchronous. Until it resolves, do not decorate
+  // the page and keep early popup requests open for the actual mode.
+  let enabled;
+  const pendingReplies = [];
   const scholar = location.hostname === "scholar.google.com";
   const ieee = location.hostname === "ieeexplore.ieee.org";
   const excluded = [
@@ -441,6 +445,7 @@
   };
 
   const scan = () => {
+    if (!enabled) return { venues: 0, matched: 0, ambiguous: 0, enabled: false };
     const records = collectVenues();
     let matched = 0;
     let ambiguous = 0;
@@ -459,21 +464,23 @@
         venueDisplays.set(record, display);
       }
       if (!display.badges) continue;
-      if (anchor.nextSibling !== display.badges) anchor.after(display.badges);
+      // If both controls use the same anchor, the blind-review trigger gets
+      // the first position. Neither observer should keep moving the other.
+      const after = anchor.nextSibling?.matches?.("[data-blind-scholar='paper']") ? anchor.nextSibling : anchor;
+      if (after.nextSibling !== display.badges) after.after(display.badges);
       if (display.ambiguous) ambiguous++;
       else matched++;
     }
     // This scan covers all fields. Discard the mutations from our own writes.
     observer.takeRecords();
-    return { venues: records.size, matched, ambiguous };
+    return { venues: records.size, matched, ambiguous, enabled: true };
   };
 
-  let scanQueued = false;
+  let frame = null;
   const queueScan = () => {
-    if (scanQueued) return;
-    scanQueued = true;
-    requestAnimationFrame(() => {
-      scanQueued = false;
+    if (!enabled || frame !== null) return;
+    frame = requestAnimationFrame(() => {
+      frame = null;
       scan();
     });
   };
@@ -481,6 +488,10 @@
   const runtime = (globalThis.browser ?? globalThis.chrome)?.runtime;
   runtime?.onMessage?.addListener((message, sender, reply) => {
     if (message?.type === "venuerank:page-status" && sender.id === runtime.id) {
+      if (enabled === undefined) {
+        pendingReplies.push(reply);
+        return true;
+      }
       reply(scan());
     }
   });
@@ -504,12 +515,39 @@
   const observer = new MutationObserver((mutations) => {
     if (mutations.some(touchesVenue)) queueScan();
   });
-  observer.observe(document.documentElement, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributeFilter: ["href", "hidden", "aria-hidden", "class", "style", "itemprop"]
+  const applyMode = mode => {
+    const active = mode === "rank" || mode === "blind";
+    if (enabled === active) return;
+    enabled = active;
+    if (enabled) {
+      // DBLP hides bare text in cite. Its venue link becomes measurable when
+      // the blind reader adds data-bs-mask, even if that happens after us.
+      const attributeFilter = ["href", "hidden", "aria-hidden", "class", "style", "itemprop"];
+      if (site === dblp) attributeFilter.push("data-bs-mask", "data-bs-revealed", "data-bs-off");
+      observer.observe(document, { childList: true, subtree: true, characterData: true, attributeFilter });
+      globalThis.addEventListener("resize", queueScan);
+    } else {
+      observer.disconnect();
+      globalThis.removeEventListener("resize", queueScan);
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      for (const display of venueDisplays.values()) display.badges?.remove();
+      venueDisplays.clear();
+    }
+    const status = scan();
+    for (const reply of pendingReplies.splice(0)) reply(status);
+  };
+
+  const model = globalThis.BlindModel;
+  if (!model) {
+    applyMode("rank");
+    return;
+  }
+  model.listen(applyMode);
+  // A mode change received during startup takes priority over the old read.
+  model.mode().then(mode => {
+    if (enabled === undefined) applyMode(mode);
+  }, () => {
+    if (enabled === undefined) applyMode("off");
   });
-  globalThis.addEventListener("resize", queueScan);
-  scan();
 })();

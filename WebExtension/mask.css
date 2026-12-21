@@ -1,0 +1,48 @@
+/* Start masking known publication fields before the first scan. Opacity keeps
+   the layout measurable for VenueRank Lens. sites.js also makes fields inert. */
+html:not([data-bs-off]) :is([data-bs-mask], .ccf-lens-details):not([data-bs-revealed], [data-bs-revealed] *),
+html[data-bs-site="scholar.google.com"]:not([data-bs-off]) :is(
+  .gs_ri .gs_a, .gs_ri .gs_fl a[href*="cites="], .gsc_a_tr .gs_gray,
+  .gsc_a_tr .gsc_a_c, .gsc_a_tr .gsc_a_y,
+  #gsc_oci_table .gsc_oci_value:not(:has(#gsc_oci_descr)):not([data-bs-readable]),
+  body:has(.gsc_a_tr) :is(#gsc_prf_i, #gsc_prf_pu, #gsc_prf:not(:has(#gsc_prf_i)), #gsc_rsb_st, #gsc_rsb_cit, #gsc_rsb_co)
+):not([data-bs-revealed], [data-bs-revealed] *),
+html[data-bs-site$="arxiv.org"]:not([data-bs-off]) :is(
+  li.arxiv-result .authors, li.arxiv-result .comments, li.arxiv-result .journal-ref,
+  li.arxiv-result p.is-size-7:not(.abstract, .list-title),
+  dd .list-authors, dd .list-comments, dd .list-journal-ref,
+  #abs .authors, #abs .dateline, .submission-history, .ltx_authors, .ltx_dates,
+  #abs-outer .header-breadcrumbs-mobile, #abs-outer .trackback-link, #abs-outer .context-id, #articles > h3,
+  #abs .metatable tr:has(.comments, .jref, .doi, .journal-ref, .arxivid, .arxivdoi)
+):not([data-bs-revealed], [data-bs-revealed] *),
+html[data-bs-site="dl.acm.org"]:not([data-bs-off]) :is(
+  .issue-item .loa, .issue-item .issue-item__authors,
+  .issue-item .issue-item__detail:not(:has(.issue-item__title, .issue-item__abstract, .abstract, .abstractSection)),
+  .issue-item .citation-count, .issue-item .metrics, .citation .loa, .citation .citation__subtitle,
+  .article-header .loa, .article-header .author-info, .article-header .publication-date
+):not([data-bs-revealed], [data-bs-revealed] *),
+html[data-bs-site="ieeexplore.ieee.org"]:not([data-bs-off]) :is(
+  :is(xpl-results-item, .List-results-items) :is(.author, .authors, .authors-info, .stats,
+    .description:not(:has(.abstract, .abstract-text, .result-item-abstract))),
+  xpl-document-header :is(.authors-container, .document-header-meta), xpl-document-authors,
+  xpl-document-metrics, .doc-abstract-publishedIn
+):not([data-bs-revealed], [data-bs-revealed] *),
+html[data-bs-site^="dblp."]:not([data-bs-off]) :is(
+  .entry .nr, .publ-list .year, cite.data > a:not(:has(.title))
+):not([data-bs-revealed], [data-bs-revealed] *) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  transition: none !important;
+}
+
+/* DBLP puts unwrapped author names and years directly in cite. Keep the
+   title readable and let the venue link remain measurable behind its mask. */
+html[data-bs-site^="dblp."]:not([data-bs-off])
+  :is(cite.data, .entry cite):has(.title, > [itemprop="name"]):not([data-bs-revealed] *) {
+  visibility: hidden !important;
+}
+html[data-bs-site^="dblp."]:not([data-bs-off])
+  :is(cite.data, .entry cite):not([data-bs-revealed] *) > :is(.title, [itemprop="name"], a:has(.title), a[data-bs-mask]) {
+  visibility: visible !important;
+}

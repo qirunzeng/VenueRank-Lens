@@ -10,29 +10,50 @@
   <body>
     <main>
       <header>
-        <img src="icons/icon-128.png" width="48" height="48" alt="">
+        <img src="icons/icon-128.png" width="44" height="44" alt="">
         <div>
           <h1>VenueRank Lens</h1>
-          <p><span>CCF 2026</span> · <span>ICORE 2026 (CORE)</span> · <span>TH-CPL 2019</span></p>
+          <p id="scope">One mode for all supported sites</p>
         </div>
       </header>
 
-      <section class="page-status" role="status" aria-atomic="true">
-        <h2 id="page-status-heading">Checking this page…</h2>
-        <p id="page-status-description"></p>
+      <fieldset id="mode-control" aria-labelledby="scope" disabled>
+        <label><input type="radio" name="mode" value="rank" id="mode-rank"><span id="label-rank">Rankings</span></label>
+        <label><input type="radio" name="mode" value="blind" id="mode-blind"><span id="label-blind">Blind</span></label>
+        <label><input type="radio" name="mode" value="off" id="mode-off"><span id="label-off">Off</span></label>
+      </fieldset>
+
+      <section class="page-status">
+        <div role="status" aria-atomic="true">
+          <h2 id="page-status-heading">Checking this page…</h2>
+          <p id="page-status-description"></p>
+        </div>
+        <p id="catalogs" hidden><span>CCF 2026</span> · <span>ICORE 2026 (CORE)</span> · <span>TH-CPL 2019</span></p>
+        <button id="hide" type="button" hidden>Hide all sources again</button>
+        <nav id="supported-sites" aria-label="Supported sites" hidden>
+          <a href="https://scholar.google.com/" target="_blank" rel="noreferrer">Google Scholar</a>
+          <a href="https://dl.acm.org/" target="_blank" rel="noreferrer">ACM Digital Library</a>
+          <a href="https://ieeexplore.ieee.org/" target="_blank" rel="noreferrer">IEEE Xplore</a>
+          <a href="https://dblp.org/" target="_blank" rel="noreferrer">DBLP</a>
+          <a id="arxiv" href="https://arxiv.org/" target="_blank" rel="noreferrer">arXiv (Blind only)</a>
+        </nav>
       </section>
-      <nav id="supported-sites" aria-label="Supported sites" hidden>
-        <a href="https://scholar.google.com/" target="_blank" rel="noreferrer">Google Scholar</a>
-        <a href="https://dl.acm.org/" target="_blank" rel="noreferrer">ACM Digital Library</a>
-        <a href="https://ieeexplore.ieee.org/" target="_blank" rel="noreferrer">IEEE Xplore</a>
-        <a href="https://dblp.org/" target="_blank" rel="noreferrer">DBLP</a>
-      </nav>
+
+      <a id="journal" href="journal.html" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+        </svg>
+        <span id="journal-label">Reading journal</span>
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+          <path d="M6 18 18 6M7 6h11v11"/>
+        </svg>
+      </a>
       <nav id="project-links" aria-label="Project links">
         <a href="https://github.com/qirunzeng/VenueRank-Lens" target="_blank" rel="noreferrer">GitHub</a>
         <a id="report-link" href="https://github.com/qirunzeng/VenueRank-Lens/issues" target="_blank" rel="noreferrer">Report an issue</a>
         <a id="privacy-link" href="https://github.com/qirunzeng/VenueRank-Lens/blob/main/PRIVACY.md" target="_blank" rel="noreferrer">Privacy</a>
       </nav>
-      <p class="privacy">Local matching only. No analytics or tracking.</p>
+      <p class="privacy">Settings and reviews stay on this device.</p>
     </main>
   </body>
 </html>

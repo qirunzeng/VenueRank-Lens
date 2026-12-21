@@ -4,7 +4,28 @@
 [![GitHub stars](https://img.shields.io/github/stars/qirunzeng/VenueRank-Lens?style=social)](https://github.com/qirunzeng/VenueRank-Lens/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-VenueRank Lens is an independently implemented browser extension by [Qirun Zeng](https://github.com/qirunzeng). It labels venues on Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP with CCF 2026, ICORE 2026, and TH-CPL 2019 ranks.
+VenueRank Lens is a browser extension by [Qirun Zeng](https://github.com/qirunzeng). Choose when to see publication details as you read. One installation includes all three modes.
+
+| Mode | What you see |
+| --- | --- |
+| **Rankings** (default) | CCF 2026, ICORE 2026 and TH-CPL 2019 badges on Google Scholar, ACM Digital Library, IEEE Xplore and DBLP |
+| **Blind** | Titles and available abstracts first. Reveal authors, affiliations, venue, available ranks, year and citation information for one paper at a time. Also works on arXiv. |
+| **Off** | The original page. Your local reading journal stays available. |
+
+Use the toolbar to change the mode across supported pages. Tampermonkey offers the same choices in its script menu. When upgrading, allow access to the supported sites you plan to use and reload existing tabs.
+
+## Blind reading and follow-ups
+
+1. Choose **Blind** and select **Blind review** beside a paper title. Rate the idea from 1 to 5. Optionally add a note, a field and an independent AI score you obtained yourself.
+2. **Save & reveal** records the rating and shows the source for this paper. **Reveal without saving** skips the journal. **Hide again** restores the mask.
+3. Open **Reading journal** to search, delete or export reviews as JSON. Each entry is marked due six calendar months after saving. You can also revisit early, update a follow-up and record whether the work influenced your research. Your first rating stays unchanged.
+4. Compare your initial and follow-up scores by field or available ranking. An optional prompt helps you ask an AI tool for cross-field reading ideas. You choose whether to copy it. There are no automatic AI calls or scheduled notifications.
+
+![Blind review with an illustrative sample paper](store-listing/assets/02-review.png)
+
+Masking covers identifiable fields, with no editing of PDFs or article text. Site layouts, links, addresses, identifiers, page titles, abstracts, acknowledgments and references may still disclose clues. The tool cannot ensure anonymity. For journal entries, a supported article URL identifies the paper when possible. Otherwise the site and normalized title are used. Different versions of one paper may have separate entries, and equal titles on a site without stable links may share an entry. Use one edition per browser profile. The extension and userscript store their journals separately. Export before uninstalling.
+
+**中文使用指南**　只需安装一次。插件默认「显示等级」。切换到「盲读」后，点击标题旁的「盲读初评」，先记录判断再揭晓出处和可用的等级。也可以直接揭晓，不留记录。「关闭」会恢复网页，仍可查看本机阅读日志。日志支持半年回访、搜索、按领域和等级比较、导出及删除。arXiv 仅支持盲读。
 
 If VenueRank Lens saves you time, consider [starring the repository](https://github.com/qirunzeng/VenueRank-Lens) so more researchers can find it.
 
@@ -22,7 +43,7 @@ VenueRank Lens checks venue names, abbreviations and available publication links
 
 When the page identifies a secondary track such as Findings, short papers, demos or companion proceedings, the extension suppresses the main conference rank. A workshop with its own catalog entry can still match by name. Pages sometimes omit track information, so a venue badge alone cannot verify an individual paper's track.
 
-Supported pages include Google Scholar search results and author publications, ACM Digital Library and IEEE Xplore results and article details, and DBLP citation records. Supported hosts are `scholar.google.com`, `dl.acm.org`, `ieeexplore.ieee.org`, `dblp.org`, and `dblp.uni-trier.de`. The popup reports visible publication records checked, matched and needing review. Repeated fields within a record count once. The popup and badge controls use Chinese or English based on the browser language.
+Supported pages include Google Scholar search results and author publications, ACM Digital Library and IEEE Xplore results and article details, and DBLP citation records. Ranking hosts are `scholar.google.com`, `dl.acm.org`, `ieeexplore.ieee.org`, `dblp.org`, and `dblp.uni-trier.de`. Blind reading also covers `arxiv.org` and `www.arxiv.org`. In Rankings mode, the popup reports visible publication records checked, matched and needing review. Repeated fields within a record count once. The popup and badge controls use Chinese or English based on the browser language.
 
 ## Install
 
@@ -94,7 +115,7 @@ python3 tools/build_distributions.py
 node --check dist/ccf-lens.user.js
 ```
 
-Set `VENUE_RANK_CHROME` to the path of a Chrome or Chromium executable to include the offline browser tests in the Node test run. The tests use a temporary profile and local sample pages.
+Set `VENUE_RANK_CHROME` to a Chromium headless shell for offline site fixtures. For the packaged interaction tests, build first, install Playwright with its headless shell and set `BLIND_UI_TEST=1`. Use `BLIND_HEADLESS_SHELL` to select a local shell explicitly. These tests use temporary profiles, sample papers and test storage.
 
 The distribution builder produces separate Chrome and Edge store ZIPs plus a self-contained Tampermonkey userscript in `dist/`.
 
