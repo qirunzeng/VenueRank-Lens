@@ -1,0 +1,6 @@
+:root {color-scheme:light dark;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body {margin:0;min-height:100vh;display:grid;place-items:center;background:light-dark(#eff2fc,#111524);color:CanvasText}
+main {padding:25px;display:grid;justify-items:center;text-align:center;gap:16px}
+h1 {margin:0;font-size:24px}
+button {cursor:pointer;color:CanvasText;background:Canvas;border:1px solid currentColor;font:inherit;font-weight:600;border-radius:10px;padding:10px 18px}
+:focus-visible {outline:3px solid Highlight;outline-offset:3px}

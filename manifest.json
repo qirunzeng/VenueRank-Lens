@@ -1,10 +1,13 @@
 {
   "manifest_version": 3,
   "name": "VenueRank Lens",
-  "version": "1.2.3",
-  "description": "在 Google Scholar、ACM Digital Library、IEEE Xplore 和 DBLP 页面显示 CCF 2026、ICORE 2026 与 TH-CPL 2019 等级。",
+  "version": "1.3.0",
+  "description": "在学术页面显示 CCF、ICORE、TH-CPL 等级，或切换盲读模式，先评价论文再揭晓作者、出处和引用信息。",
   "homepage_url": "https://github.com/qirunzeng/VenueRank-Lens",
-  "permissions": ["activeTab"],
+  "permissions": [
+    "activeTab",
+    "storage"
+  ],
   "action": {
     "default_title": "VenueRank Lens",
     "default_popup": "WebExtension/popup.html"
@@ -16,6 +19,27 @@
     "128": "WebExtension/icons/icon-128.png"
   },
   "content_scripts": [
+    {
+      "matches": [
+        "https://scholar.google.com/*",
+        "https://dl.acm.org/*",
+        "https://ieeexplore.ieee.org/*",
+        "https://dblp.org/*",
+        "https://dblp.uni-trier.de/*",
+        "https://arxiv.org/*",
+        "https://www.arxiv.org/*"
+      ],
+      "css": [
+        "WebExtension/mask.css"
+      ],
+      "js": [
+        "WebExtension/sites.js",
+        "WebExtension/model.js",
+        "WebExtension/ui.js",
+        "WebExtension/blind.js"
+      ],
+      "run_at": "document_start"
+    },
     {
       "matches": [
         "https://scholar.google.com/*",

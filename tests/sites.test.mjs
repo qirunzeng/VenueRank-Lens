@@ -5,10 +5,49 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { pathToFileURL } from "node:url";
+import vm from "node:vm";
 
-// Optional, no npm dependencies. Set VENUE_RANK_CHROME to a Chromium executable.
-// The fixtures use the real browser DOM, CSS selectors and MutationObserver, with
-// no site requests, no extension installation and a disposable browser profile.
+// Exercise teardown in CI even when the optional browser is unavailable.
+test("off disconnects observers, cancels frames and keeps the status listener", async () => {
+  let change, message, resize, observing = false, pending = false, reads = 0;
+  const context = vm.createContext({
+    location: new URL("https://scholar.google.com/scholar"),
+    document: { querySelectorAll() { reads++; return []; } },
+    browser: { runtime: { id: "test", onMessage: { addListener(fn) { message = fn; } } } },
+    BlindModel: { listen(fn) { change = fn; }, mode: async () => "rank" },
+    addEventListener(type, fn) { if (type === "resize") resize = fn; },
+    removeEventListener(type, fn) { if (type === "resize" && resize === fn) resize = undefined; },
+    requestAnimationFrame() { pending = true; return 0; },
+    cancelAnimationFrame(id) { if (id === 0) pending = false; },
+    MutationObserver: class {
+      observe() { observing = true; }
+      disconnect() { observing = false; }
+      takeRecords() {}
+    }
+  });
+  const source = await readFile(new URL("../WebExtension/content.js", import.meta.url), "utf8");
+  vm.runInContext(source, context);
+  const status = () => new Promise(resolve =>
+    message({ type: "venuerank:page-status" }, { id: "test" }, resolve));
+  assert.equal((await status()).enabled, true);
+  change("blind");
+  assert.equal(observing, true);
+  resize();
+  assert.equal(pending, true);
+  change("off");
+  assert.equal(observing, false);
+  assert.equal(pending, false);
+  assert.equal(resize, undefined);
+  const before = reads;
+  assert.deepEqual({ ...await status() }, { enabled: false, venues: 0, matched: 0, ambiguous: 0 });
+  assert.equal(reads, before);
+  change("rank");
+  assert.equal(observing, true);
+  assert.equal((await status()).enabled, true);
+});
+
+// Optional, no npm dependencies. Set VENUE_RANK_CHROME to chrome-headless-shell
+// or a Chromium executable. One isolated browser page hosts all local fixtures.
 const chrome = process.env.VENUE_RANK_CHROME;
 const cases = [
   {
@@ -123,28 +162,124 @@ const cases = [
       await flush();
       expect(!one("#journal + details"), "changed DBLP context re-evaluated");
     }
+  },
+  {
+    name: "Mode switches preserve DBLP rankings behind the mask and stop all scans when off",
+    url: "https://dblp.org/pid/1/test.html",
+    mode: "off",
+    html: `
+      <cite class="data"><span class="title">A paper</span><a href="/db/conf/icml/icml2026.html"><span itemprop="isPartOf">
+        <span itemprop="name">ICML</span></span></a></cite>`,
+    expected: [0, 0, 0],
+    async check({ one, count, flush, expect, status }) {
+      const link = one("cite a");
+      window.setMode("rank");
+      const first = one("details");
+      expect(first && (await status()).matched === 1, "active rank mode");
+      window.setMode("blind");
+      link.setAttribute("data-bs-mask", "");
+      link.inert = true;
+      await flush();
+      expect(one("details") === first && getComputedStyle(first).opacity === "0", "masked badge retained");
+      expect((await status()).enabled && count(".ccf-lens-badge") === 3, "inert venue counted");
+
+      const trigger = document.createElement("span");
+      trigger.setAttribute("data-blind-scholar", "paper");
+      link.after(trigger);
+      await flush();
+      expect(link.nextSibling === trigger && trigger.nextSibling === first, "stable shared anchor");
+      window.dispatchEvent(new Event("resize"));
+      window.setMode("off");
+      expect(!one("details") && trigger.isConnected, "only rank markup removed");
+      const select = document.querySelectorAll.bind(document);
+      let scans = 0;
+      document.querySelectorAll = selector => {
+        if (selector.includes("isPartOf")) scans++;
+        return select(selector);
+      };
+      link.removeAttribute("data-bs-mask");
+      link.inert = false;
+      link.querySelector("[itemprop=name]").textContent = "ICCV";
+      link.href = "/db/conf/iccv/iccv2025.html";
+      window.dispatchEvent(new Event("resize"));
+      await flush();
+      const off = await status();
+      expect(!off.enabled && !off.venues && !one("details") && scans === 0, "no work while off");
+
+      window.setMode("blind");
+      expect(!one("details"), "venue still inherits hidden visibility before masking");
+      link.setAttribute("data-bs-mask", "");
+      link.inert = true;
+      await flush();
+      expect(one("details")?.textContent.includes("ICCV"), "late masking activates venue without popup");
+      window.setMode("rank");
+      link.removeAttribute("data-bs-mask");
+      link.inert = false;
+      await flush();
+      expect(count("details") === 1 && getComputedStyle(one("details")).opacity === "1", "rank mode restored");
+    }
+  },
+  {
+    name: "A switch to off wins over a late startup read",
+    url: "https://scholar.google.com/scholar",
+    mode: "delayed",
+    html: '<div class="gs_ri"><div class="gs_a">ICML</div></div>',
+    expected: [0, 0, 0],
+    async check({ one, flush, expect }) {
+      await flush();
+      expect(!one("details"), "stale startup mode ignored");
+      window.setMode("rank");
+      expect(one("details"), "listener remains active");
+    }
   }
 ];
 
-async function runFixture({ expected, check }) {
+function prepare(mode) {
+  window.browser = { runtime: { id: "test", onMessage: { addListener(fn) { window.report = fn; } } } };
+  window.requestAnimationFrame = callback => setTimeout(callback, 0);
+  window.cancelAnimationFrame = clearTimeout;
+  if (!mode) return;
+  document.documentElement.dataset.bsSite = new URL(document.baseURI).hostname;
+  document.documentElement.toggleAttribute("data-bs-off", mode !== "blind");
+  window.BlindModel = {
+    mode: () => mode === "delayed"
+      ? new Promise(resolve => { window.finishRead = resolve; }) : Promise.resolve(mode),
+    listen(callback) {
+      window.setMode = value => {
+        document.documentElement.toggleAttribute("data-bs-off", value !== "blind");
+        callback(value);
+      };
+    }
+  };
+}
+
+async function runFixture({ expected, check, mode }) {
   const one = selector => document.querySelector(selector);
   const count = selector => document.querySelectorAll(selector).length;
   const expect = (condition, label) => { if (!condition) throw Error(label); };
   const flush = () => new Promise(resolve => setTimeout(resolve, 20));
-  const status = () => {
-    let result;
-    window.report({ type: "venuerank:page-status" }, { id: "test" }, value => {
-      result = [value.venues, value.matched, value.ambiguous];
+  const status = () => new Promise(resolve => {
+    let sent = false;
+    const pending = window.report({ type: "venuerank:page-status" }, { id: "test" }, value => {
+      sent = true;
+      resolve(value);
     });
-    return result;
-  };
-  const values = status();
+    expect(sent || (mode && pending === true), "early popup response channel");
+  });
+  const startup = status();
+  if (mode === "delayed") {
+    window.setMode("off");
+    window.finishRead("rank");
+  }
+  const initial = await startup;
+  expect(initial.enabled === (mode !== "off" && mode !== "delayed"), "initial mode");
+  const values = [initial.venues, initial.matched, initial.ambiguous];
   expect(String(values) === String(expected), "status " + values + " expected " + expected);
   expect(count("details") === expected[1] + expected[2], "one badge group per publication");
   const first = one("details");
-  status();
+  await status();
   expect(first === one("details"), "stable after rescan");
-  await check({ one, count, flush, expect });
+  await check({ one, count, flush, expect, status });
 }
 
 test("offline site adapters in Chrome", { skip: !chrome && "Set VENUE_RANK_CHROME to run" }, async t => {
@@ -153,27 +288,47 @@ test("offline site adapters in Chrome", { skip: !chrome && "Set VENUE_RANK_CHROM
   const source = (await Promise.all(["catalog", "core_catalog", "th_catalog", "content"].map(
     file => readFile(new URL("../WebExtension/" + file + ".js", import.meta.url), "utf8")
   ))).join("\n");
-  for (const fixture of cases) {
-    await t.test(fixture.name, async () => {
-      const file = join(dir, "case.html");
-      const html = `<!doctype html><meta charset="utf-8"><base href="${fixture.url}">
-        <body>${fixture.html}<script>
-        window.browser = { runtime: { id: "test", onMessage: { addListener(fn) { window.report = fn; } } } };
-        window.requestAnimationFrame = callback => setTimeout(callback, 0);
-        (function(location) { ${source} })(new URL(document.baseURI));
-        (${runFixture})({ expected: ${JSON.stringify(fixture.expected)}, ${fixture.check} })
-          .then(() => document.body.dataset.result = "pass")
-          .catch(error => document.body.dataset.result = String(error));
-        </script>`;
-      await writeFile(file, html);
-      const result = spawnSync(chrome, [
-        "--headless", "--no-first-run", "--disable-background-networking", "--disable-sync",
-        "--user-data-dir=" + join(dir, "profile"), "--virtual-time-budget=1000",
-        "--dump-dom", pathToFileURL(file).href
-      ], { encoding: "utf8", timeout: 20000, maxBuffer: 5_000_000 });
-      assert.ifError(result.error);
-      assert.equal(result.status, 0, result.stderr);
-      assert.equal(result.stdout.match(/<body data-result="([^"]+)"/)?.[1], "pass");
-    });
+  const mask = await readFile(new URL("../WebExtension/mask.css", import.meta.url), "utf8");
+  const file = join(dir, "cases.html");
+  const pages = cases.map((fixture, i) => `<!doctype html><meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+    <base href="${fixture.url}"><style>${fixture.mode ? mask : ""}</style><body>${fixture.html}<script>
+    (${prepare})(${JSON.stringify(fixture.mode)});
+    const script = document.createElement("script");
+    script.textContent = parent.extension;
+    document.head.append(script);
+    script.remove();
+    (${runFixture})({ expected: ${JSON.stringify(fixture.expected)}, mode: ${JSON.stringify(fixture.mode)}, ${fixture.check} })
+      .then(() => parent.report(${i}, "pass"))
+      .catch(error => parent.report(${i}, String(error)));
+    </script>`);
+  const inline = value => JSON.stringify(value).replaceAll("<", "\\u003c");
+  await writeFile(file, `<!doctype html><meta charset="utf-8"><body><script>
+    window.extension = "(function(location) {" + ${inline(source)} + "\\n})(new URL(document.baseURI));";
+    const pages = ${inline(pages)};
+    const results = Array(pages.length).fill("Fixture did not finish");
+    window.report = (index, value) => {
+      results[index] = value;
+      document.body.dataset.results = encodeURIComponent(JSON.stringify(results));
+    };
+    for (const page of pages) {
+      const frame = document.createElement("iframe");
+      frame.srcdoc = page;
+      document.body.append(frame);
+    }
+    document.currentScript.remove();
+    </script>`);
+  const result = spawnSync(chrome, [
+    "--headless", "--no-first-run", "--disable-background-networking", "--disable-sync",
+    "--user-data-dir=" + join(dir, "profile"), "--virtual-time-budget=2000",
+    "--dump-dom", pathToFileURL(file).href
+  ], { encoding: "utf8", timeout: 30000, maxBuffer: 4_000_000 });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  const report = result.stdout.match(/<body data-results="([^"]+)"/)?.[1];
+  assert.ok(report, "The isolated browser did not return any fixture results");
+  const results = JSON.parse(decodeURIComponent(report));
+  for (const [index, fixture] of cases.entries()) {
+    await t.test(fixture.name, () => assert.equal(results[index], "pass"));
   }
 });

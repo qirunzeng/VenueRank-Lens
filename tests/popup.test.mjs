@@ -8,6 +8,64 @@ const manifest = JSON.parse(await readFile(new URL("manifest.json", root), "utf8
 const script = await readFile(new URL("WebExtension/popup.js", root), "utf8");
 const supportedTab = { id: 7, url: "https://scholar.google.com/scholar?q=example" };
 
+const html = await readFile(new URL("WebExtension/popup.html", root), "utf8");
+const rankStatus = { venues: 99, matched: 63, ambiguous: 15, enabled: true };
+const blindStatus = { count: 8, hidden: 5, enabled: true };
+const modes = ["rank", "blind", "off"];
+const settle = () => new Promise(setImmediate);
+
+async function popup({ mode, tab, reply, language, uiLanguage, failRead, failSave } = {}) {
+  const nodes = new Map();
+  for (const match of html.matchAll(/<[^>]+\bid="([^"]+)"[^>]*>/g)) {
+    nodes.set("#" + match[1], {
+      hidden: match[0].includes(" hidden"),
+      disabled: match[0].includes(" disabled"),
+      setAttribute(key, value) { this[key] = value; }
+    });
+  }
+  nodes.set(".privacy", {});
+  const document = {
+    documentElement: { lang: "en" },
+    querySelector: selector => nodes.get(selector)
+  };
+  const messages = [];
+  const writes = [];
+  const reads = [];
+  let notify;
+  const local = {
+    async get(key) {
+      reads.push(key);
+      if (failRead) throw Error("unavailable");
+      return mode == null ? {} : { "venue.mode": mode };
+    },
+    async set(record) {
+      if (failSave) throw Error("unavailable");
+      writes.push({ ...record });
+      notify({ "venue.mode": { newValue: record["venue.mode"] } }, "local");
+    }
+  };
+  const chrome = {
+    i18n: uiLanguage ? { getUILanguage: () => uiLanguage } : undefined,
+    storage: { local, onChanged: { addListener(fn) { notify = fn; } } },
+    tabs: {
+      query: async () => tab ? [tab] : [],
+      sendMessage: async (id, message) => {
+        messages.push([id, message.type]);
+        return reply?.(message.type);
+      }
+    },
+    runtime: { getManifest: () => manifest }
+  };
+  vm.runInNewContext(script, { chrome, navigator: { language }, document, URL, setTimeout });
+  await settle();
+  const selected = () => modes.filter(m => nodes.get("#mode-" + m).checked);
+  const select = m => {
+    for (const name of modes) nodes.get("#mode-" + name).checked = m === name;
+    return nodes.get("#mode-" + m).onchange();
+  };
+  return { nodes, document, messages, reads, writes, select, selected, notify };
+}
+
 for (const { name, tab, reply, expectMessage, title, detail, showSites, language, uiLanguage } of [
   {
     name: "unavailable tab",
@@ -102,34 +160,9 @@ for (const { name, tab, reply, expectMessage, title, detail, showSites, language
   }
 ]) {
   test(`popup reports ${name}`, async () => {
-    const nodes = new Map();
-    const document = {
-      documentElement: { lang: "en" },
-      querySelector(selector) {
-        if (!nodes.has(selector)) {
-          nodes.set(selector, { setAttribute(key, value) { this[key] = value; } });
-        }
-        return nodes.get(selector);
-      }
-    };
-    const messages = [];
-    vm.runInNewContext(script, {
-      chrome: {
-        i18n: uiLanguage ? { getUILanguage: () => uiLanguage } : undefined,
-        tabs: {
-          query: async () => tab ? [tab] : [],
-          sendMessage: async (id, message) => {
-            messages.push([id, message.type]);
-            return reply?.();
-          }
-        },
-        runtime: { getManifest: () => manifest }
-      },
-      navigator: { language },
-      document,
-      URL
-    });
-    await new Promise(setImmediate);
+    const { nodes, document, messages, selected, reads } = await popup({ tab, reply, language, uiLanguage });
+    assert.deepEqual(reads, ["venue.mode"]);
+    assert.deepEqual(selected(), ["rank"]);
     assert.equal(nodes.get("#page-status-heading").textContent, title);
     const message = nodes.get("#page-status-description").textContent;
     assert.ok(message);
@@ -144,3 +177,118 @@ for (const { name, tab, reply, expectMessage, title, detail, showSites, language
     assert.deepEqual(messages, expectMessage ? [[7, "venuerank:page-status"]] : []);
   });
 }
+
+test("three native mode choices share one group and the journal opens in its own tab", () => {
+  const radios = [...html.matchAll(/<input type="radio" name="mode" value="([^"]+)"/g)];
+  assert.deepEqual(radios.map(m => m[1]), modes);
+  assert.match(html, /id="journal" href="journal.html" target="_blank" rel="noopener"/);
+  assert.match(html, /href="https:\/\/arxiv.org\/"/);
+});
+
+test("changing modes requests only the safe status and hides revealed sources on demand", async () => {
+  const { nodes, messages, writes, selected, select } = await popup({
+    tab: supportedTab, language: "zh-CN",
+    reply: type => ({
+      "venuerank:page-status": rankStatus,
+      "blind:status": blindStatus,
+      "blind:hide": { ...blindStatus, hidden: 8 }
+    })[type]
+  });
+  const heading = nodes.get("#page-status-heading");
+  const hide = nodes.get("#hide");
+  assert.match(heading.textContent, /99.*63/);
+  assert.equal(nodes.get("#catalogs").hidden, false);
+  assert.deepEqual(modes.map(mode => nodes.get("#label-" + mode).textContent), ["显示等级","盲读","关闭"]);
+
+  const entering = select("blind");
+  assert.doesNotMatch(heading.textContent, /99|63/);
+  assert.doesNotMatch(nodes.get("#page-status-description").textContent, /15/);
+  await entering;
+  assert.deepEqual(selected(), ["blind"]);
+  assert.equal(heading.textContent, "已隐藏 5 / 8 篇论文的出处");
+  assert.equal(nodes.get("#catalogs").hidden, true);
+  assert.equal(hide.hidden, false);
+  await hide.onclick();
+  assert.equal(heading.textContent, "已隐藏 8 / 8 篇论文的出处");
+  assert.equal(hide.hidden, true);
+  await select("off");
+  assert.deepEqual(selected(), ["off"]);
+  assert.match(heading.textContent, /关闭/);
+  assert.equal(nodes.get("#catalogs").hidden, true);
+  await select("rank");
+  assert.deepEqual(selected(), ["rank"]);
+  assert.match(heading.textContent, /99.*63/);
+  assert.deepEqual(messages.map(([, type]) => type),
+    ["venuerank:page-status", "blind:status", "blind:hide", "venuerank:page-status"]);
+  assert.deepEqual(writes, ["blind","off","rank"].map(mode => ({ "venue.mode": mode })));
+});
+
+test("each stored mode remains independent of the active page", async () => {
+  for (const mode of modes) {
+    const { selected, messages, writes } = await popup({ mode, tab: supportedTab,
+      reply: type => type === "blind:status" ? blindStatus : rankStatus });
+    assert.deepEqual(selected(), [mode]);
+    assert.deepEqual(messages, mode === "off" ? [] : [[7, mode === "blind" ? "blind:status" : "venuerank:page-status"]]);
+    assert.deepEqual(writes, []);
+  }
+});
+
+test("blind reading on an old page requests a reload without asking for ranks", async () => {
+  const { nodes, messages } = await popup({
+    tab: supportedTab, mode: "blind", reply: () => { throw Error("No receiving end"); }
+  });
+  assert.deepEqual(messages, [[7, "blind:status"]]);
+  assert.match(nodes.get("#page-status-description").textContent, /reload/i);
+  assert.equal(nodes.get("#catalogs").hidden, true);
+  assert.equal(nodes.get("#hide").hidden, true);
+});
+
+test("blind empty states explain PDFs without disclosing ranking results", async () => {
+  const { nodes, messages } = await popup({ tab: supportedTab, mode: "blind",
+    reply: () => ({ count: 0, hidden: 0, enabled: true }) });
+  assert.match(nodes.get("#page-status-description").textContent, /PDF/);
+  assert.equal(nodes.get("#hide").hidden, true);
+  assert.deepEqual(messages, [[7, "blind:status"]]);
+});
+
+test("both arXiv hosts support only blind reading", async () => {
+  for (const hostname of ["arxiv.org", "www.arxiv.org"]) {
+    const tab = { id: 19, url: "https://" + hostname + "/abs/1234.12345" };
+    const { nodes, messages, select } = await popup({ tab, reply: () => blindStatus });
+    assert.match(nodes.get("#page-status-heading").textContent, /arXiv supports blind reading only/);
+    assert.deepEqual(messages, []);
+    await select("blind");
+    assert.match(nodes.get("#page-status-heading").textContent, /5 of 8/);
+    assert.doesNotMatch(nodes.get("#page-status-description").textContent, /rank/i);
+    assert.deepEqual(messages, [[19, "blind:status"]]);
+  }
+});
+
+test("a delayed ranking reply cannot overwrite blind results, even for external mode changes", async () => {
+  let finish;
+  const slow = new Promise(resolve => { finish = resolve; });
+  const { nodes, notify, selected } = await popup({
+    tab: supportedTab, reply: type => type === "blind:status" ? blindStatus : slow
+  });
+  notify({ "venue.mode": { newValue: "blind" } }, "local");
+  await settle();
+  finish(rankStatus);
+  await settle();
+  assert.deepEqual(selected(), ["blind"]);
+  assert.match(nodes.get("#page-status-heading").textContent, /5 of 8/);
+  assert.equal(nodes.get("#catalogs").hidden, true);
+  assert.doesNotMatch(nodes.get("#page-status-description").textContent, /15/);
+});
+
+test("storage errors leave no speculative ranking counts", async () => {
+  const failed = await popup({ tab: supportedTab, failRead: true });
+  assert.deepEqual(failed.messages, []);
+  assert.equal(failed.nodes.get("#mode-control").disabled, true);
+  assert.match(failed.nodes.get("#page-status-heading").textContent, /settings/);
+
+  const previous = await popup({ tab: supportedTab, mode: "blind", failSave: true, reply: () => blindStatus });
+  await previous.select("rank");
+  assert.deepEqual(previous.selected(), ["blind"]);
+  assert.deepEqual(previous.messages, [[7, "blind:status"]]);
+  assert.match(previous.nodes.get("#page-status-heading").textContent, /save/);
+});

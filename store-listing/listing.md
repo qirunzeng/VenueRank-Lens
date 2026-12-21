@@ -10,39 +10,49 @@ Productivity
 
 ## Short description
 
-Show CCF 2026, ICORE 2026, and TH-CPL 2019 ranks on Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP.
+View venue ranks, read papers with source cues hidden, or turn off page changes. Keep a local reading journal.
 
 ## Detailed description
 
-VenueRank Lens adds clear CCF A/B/C, CORE A*/A/B/C, and TH-CPL A/B badges beside publication venues while you browse Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP.
+VenueRank Lens lets you choose when to see a paper’s publication details.
 
-Created by Qirun Zeng and developed openly on GitHub.
+Use one toolbar control to switch among three modes.
 
-Highlights:
+• Rankings (default). View CCF 2026, ICORE 2026 and TH-CPL 2019 badges beside recognizable venues on Google Scholar, ACM Digital Library, IEEE Xplore and DBLP. Select a badge for details. Ambiguous venues have a neutral label.
+• Blind. Read the title and available abstract with recognized author, affiliation, venue, rank, year and citation fields hidden. Rate the idea and reveal the source of one paper at a time. You can also reveal without saving. Blind reading additionally supports arXiv.
+• Off. Restore the original page and keep access to your reading journal.
 
-- Uses the official seventh-edition CCF 2026 catalog.
-- Uses the official ICORE 2026 conference ranking. ICORE does not rank journals, so CORE badges appear only for conferences.
-- Uses the official TH-CPL list approved in 2019, covering both conferences and journals. The year is stated explicitly because this is not a new 2026 ranking.
-- Recognizes venue names and common abbreviations and uses publication links to help resolve incomplete names.
-- Checks available track information to avoid assigning main conference ranks to Findings, workshops, short papers, demos and companion proceedings.
-- Lets you compare candidate venues when a name is ambiguous.
-- Offers keyboard-accessible details, light and dark colors, and a Chinese or English popup showing how many publication records matched.
-- Performs all matching locally in your browser.
-- Contains no advertising, analytics, account system, or remote code.
+Your journal stores only reviews you choose to save. Revisit an idea six months later, record its influence on your work and compare your first impressions with your follow-ups. You can add a manual AI score, copy a weekly cross-field reading prompt, export your reviews as JSON or delete individual entries. No AI requests are sent.
 
-VenueRank Lens is an independent open-source project and is not affiliated with or endorsed by the China Computer Federation, ICORE/CORE, or Tsinghua University.
+The interface supports English and Simplified Chinese, keyboard controls, and light and dark modes. Matching and journal storage run locally. No account, analytics, advertising or remote code.
+
+Masking applies to recognized fields on supported web pages. PDFs, addresses, article text and unfamiliar layouts can still reveal identifying information. Venue badges reflect the available publication details. ICORE covers conferences only. The reading examples in the screenshots use sample data.
+
+Created by Qirun Zeng. This independent project is not affiliated with the ranking organizations or supported websites.
 
 ## Single purpose
 
-Display CCF 2026, ICORE 2026, and TH-CPL 2019 ranks beside publication venues on supported academic websites.
+Help readers evaluate research papers by controlling when venue rankings and publication details are visible and optionally recording an assessment before revealing the source.
 
-## Permission justification
+## Storage
 
-VenueRank Lens uses site access for Google Scholar, ACM Digital Library, IEEE Xplore, and DBLP to read venue names, years and publication links and insert local rank badges. The `activeTab` permission lets the popup check the current site and request local record counts when the user opens it. No page data leaves the browser.
+Save the selected reading mode and reviews the reader explicitly chooses to keep, including paper details, scores, notes and follow-ups. The reading journal supports local viewing, export and deletion. Data stays in local extension storage.
+
+## Active tab
+
+When the reader opens the popup, activeTab identifies whether the active page is supported and lets the popup request local counts or re-hide sources on that page. The tab URL is not stored or transmitted.
+
+## Website access
+
+Read publication fields on Google Scholar, ACM Digital Library, IEEE Xplore, DBLP and arXiv so the extension can show rankings where supported or temporarily mask source details while the reader evaluates a paper. Access on arXiv is used for blind reading only. No page content is sent to a server.
 
 ## Data-use declaration
 
-The extension does not collect, store, sell, or transmit user data. It does not use analytics or tracking. All venue matching is performed locally against the catalog bundled with the extension.
+Reviews and the selected mode are saved locally. The extension sends no user data to the developer, has no advertising or analytics, and executes no remote code.
+
+## Testing instructions
+
+Open https://arxiv.org/abs/1706.03762 and select Blind in the popup. Choose Blind review next to the title, select a score and choose Save & reveal. Open the journal to revisit or delete the entry. Choose Off to restore the original page. On Google Scholar or DBLP, use Rankings to check available venue badges. No account is required.
 
 ## Support URL
 
