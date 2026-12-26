@@ -54,14 +54,6 @@
       .replace(/^https:\/\/dblp\.(?:org|uni-trier\.de)\/rec\/(.+?)(?:\.html)?$/, "https://dblp.org/rec/$1")
       .replace(/^https:\/\/www\.arxiv\.org\//, "https://arxiv.org/");
   };
-  const dueDate = saved => {
-    const d = new Date(saved);
-    const day = d.getDate();
-    d.setDate(1);
-    d.setMonth(d.getMonth() + 6);
-    d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
-    return d.getTime();
-  };
   const score = n => Number.isInteger(n) && n >= 1 && n <= 5;
   const clean = (s, limit) => String(s || "").trim().slice(0, limit);
   const writing = new Set();
@@ -84,7 +76,7 @@
     if (!score(review.score) || !paper.title) throw Error(t("Choose a rating first.", "请先选择评分。"));
     const saved = Date.now();
     const entry = {
-      id, title: clean(paper.title, 500), url: articleURL(paper.url), saved, due: dueDate(saved),
+      id, title: clean(paper.title, 500), url: articleURL(paper.url), saved,
       score: review.score, note: clean(review.note, 2000), field: clean(review.field, 60),
       ai: score(review.ai) ? review.ai : null, source: clean(paper.source, 2500),
       rank: clean(paper.rank, 120), follow: null
@@ -131,7 +123,7 @@
   };
   const mode = preference("venue.mode", "rank", ["rank", "blind", "off"]);
   const theme = preference("venue.theme", "system", ["system", "light", "dark"]);
-  const stats = (items, now = Date.now()) => {
+  const stats = items => {
     const mean = values => values.length ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1) : "–";
     const reviewed = items.filter(r => r.follow);
     const fields = new Map(), ranks = new Map();
@@ -151,7 +143,7 @@
     const comparison = reviewed.filter(e => e.ai && e.ai !== e.score);
     const distance = (e, k) => Math.abs(e.follow.score - e[k]);
     return {
-      due: items.filter(e => !e.follow && e.due <= now).length,
+      pending: items.length - reviewed.length,
       reviewed: reviewed.length, impact: reviewed.filter(e => e.follow.influenced).length,
       mean: mean(items.map(e => e.score)), fields: summary(fields), ranks: summary(ranks),
       compared: comparison.length, closer: comparison.filter(e => distance(e,"score") < distance(e,"ai")).length,
@@ -161,5 +153,5 @@
   globalThis.BlindModel = Object.freeze({ gm, api, zh, t,
     mode: mode.get, setMode: mode.set, listen: mode.listen,
     theme: theme.get, setTheme: theme.set, listenTheme: theme.listen,
-    keyFor, articleURL, dueDate, all, get, first, revisit, remove, stats });
+    keyFor, articleURL, all, get, first, revisit, remove, stats });
 })();

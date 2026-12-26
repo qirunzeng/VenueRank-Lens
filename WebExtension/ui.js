@@ -37,12 +37,27 @@
     button.primary{background:var(--accent);color:var(--on)}
     .small{font-size:13px;min-height:30px;padding:5px 10px}
     .quiet{background:none;color:var(--accent)} .danger{color:var(--danger)}
-    .trigger{font-size:13px;color:var(--accent);background:var(--hint);border:1px solid var(--line);
-      min-height:28px;border-radius:50px;padding:4px 11px;vertical-align:middle;white-space:nowrap}
+    .trigger{font-size:13px;color:var(--accent);background:var(--soft);
+      min-height:32px;border-radius:9px;padding:6px 11px;vertical-align:middle;white-space:nowrap}
+    .trigger:hover{background:var(--hint);border-color:var(--line);filter:none}
+    .trigger::after{content:"";width:6px;height:6px;border-top:1.5px solid;border-right:1.5px solid;
+      transform:rotate(45deg);margin:0 2px 0 1px}
+    .trigger.shown::after{transform:rotate(-45deg);margin-top:3px}
     .shown{background:var(--mint);color:var(--green)}
+    :host([data-blind-scholar=profile]){display:block;margin:clamp(15px,4vh,42px) 0 0}
+    .profile{display:flex;align-items:center;justify-content:space-between;gap:12px;
+      flex-wrap:wrap;background:var(--surface);border-radius:14px 14px 0 0;padding:18px}
+    .profile .brand{gap:12px}
+    .profile .brand i{width:38px;height:38px}
+    .profile h2{font-size:21px;letter-spacing:0}
+    .profile .minor{font-weight:400;letter-spacing:0;margin-top:2px}
+    .journal-link{color:var(--accent);background:var(--surface);border-color:var(--line)}
+    .journal-link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+    @media(max-width:600px){.profile{padding:14px 8px}.profile .brand i{width:32px;height:32px}
+      .profile .brand{gap:8px}.trigger{padding:6px 9px}.profile button{font-size:13px;padding:6px 9px}}
     /* Generated from brand/icon.svg by brand/render-icons.cjs. */
     :host{--book-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%20role%3D%22img%22%20aria-labelledby%3D%22title%22%3E%3Ctitle%20id%3D%22title%22%3EVenueRank%20Lens%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22indigo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.4%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23505fa3%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23303972%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23222855%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22paper%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%22.25%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23f0faff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d1e7f7%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22mint%22%20x1%3D%220%22%20y1%3D%22.4%22%20x2%3D%221%22%20y2%3D%22.05%22%3E%3Cstop%20stop-color%3D%22%2377d9c7%22%2F%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23a8f0dc%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cbfce6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20id%3D%22tile%22%20fill%3D%22url(%23indigo)%22%20d%3D%22M173%206H339C402%206%20434%2010%20463%2037S506%20101%20506%20173V339C506%20411%20492%20448%20463%20475S402%20506%20339%20506H173C110%20506%2078%20502%2049%20475S6%20411%206%20339V173C6%20101%2020%2064%2049%2037S110%206%20173%206Z%22%2F%3E%3Cg%20id%3D%22book%22%3E%3Cpath%20fill%3D%22%2383dfcd%22%20d%3D%22M92%20164V344C151%20341%20205%20352%20256%20380C307%20352%20361%20341%20420%20344V164Q437%20164%20437%20183V351Q437%20371%20417%20370C355%20366%20311%20380%20276%20397Q256%20407%20236%20397C201%20380%20157%20366%2095%20370Q75%20371%2075%20351V183Q75%20164%2092%20164Z%22%2F%3E%3Cpath%20fill%3D%22url(%23paper)%22%20d%3D%22M109%20137Q109%20118%20128%20118C176%20117%20219%20130%20248%20153V358C217%20337%20174%20326%20127%20326Q109%20326%20109%20308Z%22%2F%3E%3Cpath%20fill%3D%22url(%23mint)%22%20d%3D%22M403%20137Q403%20118%20384%20118C336%20117%20293%20130%20264%20153V358C295%20337%20338%20326%20385%20326Q403%20326%20403%20308Z%22%2F%3E%3Crect%20fill%3D%22%23303972%22%20x%3D%22135%22%20y%3D%22202%22%20width%3D%22242%22%20height%3D%2256%22%20rx%3D%2216%22%20transform%3D%22rotate(-7%20256%20230)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-    .trigger i,.brand i,.float i{display:inline-block;flex:none;height:17px;width:17px;
+    .brand i,.float i{display:inline-block;flex:none;height:17px;width:17px;
       background:var(--book-icon) center/contain no-repeat}
     .float{background:var(--float);color:var(--on);padding:10px 15px;font-size:13px;min-height:40px;
       border-radius:32px;box-shadow:0 4px 18px #14204e30,0 0 0 1px #ffffff40}
@@ -151,17 +166,37 @@
     });
     return btn;
   };
-  const makeTrigger = (host, fn) => {
+  const makeTrigger = (host, fn, compact) => {
     const btn = button("", fn, "trigger");
     const name = element("span");
-    btn.append(element("i"), name);
+    btn.append(name);
     mount(host, btn);
     return (revealed, title) => {
       const label = revealed ? t("Hide again", "重新隐藏") : t("Blind review", "盲读初评");
       btn.classList.toggle("shown", revealed);
-      name.textContent = label;
+      name.textContent = compact ? (revealed ? t("Hide","隐藏") : t("Review", "初评")) : label;
       btn.setAttribute("aria-label", label + " · " + title);
     };
+  };
+  const profileHeader = (notebook, hideAll) => {
+    const host = element("div");
+    host.setAttribute("data-blind-scholar","profile");
+    const count = minor("");
+    const heading = wrap("brand",element("i"),wrap("",h(t("Blind reading","盲读")),count));
+    const hide = button(t("Hide all","全部隐藏"),hideAll,"quiet small");
+    const journal = button(t("Reading journal","阅读日志"),notebook,"journal-link");
+    const icon = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    icon.setAttribute("viewBox","0 0 24 24");
+    icon.setAttribute("aria-hidden","true");
+    const path = document.createElementNS(icon.namespaceURI,"path");
+    path.setAttribute("d","M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14");
+    icon.append(path);
+    journal.prepend(icon);
+    mount(host,wrap("profile",heading,wrap("row",hide,journal)));
+    return {host, update:(n,revealed) => {
+      count.textContent = zh ? n + " 篇论文" : n + (n === 1 ? " paper" : " papers");
+      hide.hidden = !revealed;
+    }};
   };
   const exportFile = items => {
     const a = element("a");
@@ -268,8 +303,9 @@
     const entrySummary = r => wrap("card stack",
       element("h3", "", t("First impression · ", "初评 · ") + r.score + "/5" + (r.field ? " · " + r.field : "")),
       r.note && text(r.note),
-      minor([fmt(r.saved), r.ai && t("AI score ", "AI 评分 ") + r.ai + "/5",
-        !r.follow && t("Revisit ", "建议回访 ") + fmt(r.due)].filter(Boolean).join(" · ")));
+      minor([fmt(r.saved), r.ai && t("AI score ", "AI 评分 ") + r.ai + "/5"].filter(Boolean).join(" · ")));
+    const revisitButton = r => button(r.follow ? t("Edit follow-up","编辑回访") : t("Revisit","立即回访"),
+      ()=>revisit(r),"small");
     const sourceInfo = r => wrap("stack", element("h3", "", t("Source", "论文出处")),
       text(r.source || t("See the original page for publication details.", "请在原网页查看出版信息。")),
       r.rank && minor(r.rank));
@@ -279,7 +315,7 @@
       show(wrap("", tag(t("Source revealed", "已揭晓出处")), h(paper.title)),
         sourceInfo(detail), entry ? entrySummary(entry) : minor(t("No review was saved.", "本次未保存评分。")),
         wrap("row spread rail", button(t("Hide again","重新隐藏"), () => { controls.reveal(paper,false); close(); },"quiet"),
-          button(t("Back to paper","返回论文"),close,"primary")));
+          entry && revisitButton(entry),button(t("Back to paper","返回论文"),close,"primary")));
     };
     const review = async paper => {
       if (!controls.valid(paper)) return;
@@ -288,13 +324,13 @@
       const intro = wrap("", tag(t("First impression","盲读初评")), h(paper.title),
         paper.abstract && element("p","paper",paper.abstract));
       if (entry) {
-        show(intro, entrySummary(entry), wrap("actions",button(t("View journal","阅读日志"),notebook),
+        show(intro, entrySummary(entry), wrap("actions",button(t("View journal","阅读日志"),notebook),revisitButton(entry),
           button(t("Reveal source","揭晓出处"),()=>after(paper,entry,controls.details(paper)),"primary")));
         return;
       }
       const {form,save,handle} = scoring();
-      form.append(minor(t("Saved on this device for a six-month follow-up. Avoid sensitive notes on web pages.",
-        "仅保存在本机，半年后可回访。请勿在网页内输入敏感内容。")),
+      form.append(minor(t("Saved on this device. Revisit anytime in your reading journal. Avoid sensitive notes on web pages.",
+        "仅保存在本机，可随时在阅读日志中查看和回访。请勿在网页内输入敏感内容。")),
         wrap("row spread rail",button(t("Reveal without saving","只看出处，不保存"),
           () => after(paper,null,controls.details(paper)),"quiet"),save));
       handle(async values => {
@@ -323,20 +359,19 @@
         },"danger")));
     };
     const journalItem = r => {
-      const due = !r.follow && r.due <= Date.now();
       const link = element("a","",t("Open paper","打开原文"));
       link.href = r.url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       return wrap("entry stack",
-        minor([fmt(r.saved),r.field,r.score + "/5",due ? t("Due","待回访") : r.follow && t("Revisited","已回访")].filter(Boolean).join(" · ")),
+        minor([fmt(r.saved),r.field,t("Initial ","初评 ") + r.score + "/5",
+          r.follow && t("Follow-up ","回访 ") + r.follow.score + "/5"].filter(Boolean).join(" · ")),
         element("h3","",r.title),
         details(t("Review and source","查看评价和出处"),entrySummary(r),sourceInfo(r),
           r.follow && wrap("card stack",element("h3","", t("Follow-up · ","回访 · ") + r.follow.score + "/5"),
             r.follow.note && text(r.follow.note),minor(fmt(r.follow.saved) + (r.follow.influenced ? t(" · Influenced my research"," · 影响了我的研究") : ""))),
-          wrap("row spread",M.articleURL(r.url) && link,button(t("Delete","删除记录"),()=>confirmRemove(r),"quiet small danger"))),
-        wrap("row spread",minor(r.follow ? t("Follow-up ","回访 ") + r.follow.score + "/5" : t("Revisit ","建议回访 ") + fmt(r.due)),
-          button(r.follow ? t("Edit follow-up","编辑回访") : t("Revisit","记录回访"),()=>revisit(r),"small")));
+          wrap("row",button(t("Delete","删除记录"),()=>confirmRemove(r),"quiet small danger"))),
+        wrap("row spread",M.articleURL(r.url) && link,revisitButton(r)));
     };
     const weekly = () => {
       const topic = element("input");
@@ -391,11 +426,11 @@
       query.setAttribute("aria-label",query.placeholder);
       const filter = element("select");
       filter.setAttribute("aria-label",t("Filter by status","按状态筛选"));
-      [t("All papers","全部记录"),t("Due","待回访"),t("Revisited","已回访"),t("Influenced me","影响了我")].forEach((name,i)=>filter.append(new Option(name,String(i))));
+      [t("All papers","全部记录"),t("Not revisited","未回访"),t("Revisited","已回访"),t("Influenced me","影响了我")].forEach((name,i)=>filter.append(new Option(name,String(i))));
       const list = wrap("");
       const refreshList = () => {
         const q = query.value.trim().toLowerCase();
-        const relevant = rows.filter(r => [true,!r.follow && r.due<=Date.now(),!!r.follow,r.follow?.influenced][filter.value] &&
+        const relevant = rows.filter(r => [true,!r.follow,!!r.follow,r.follow?.influenced][filter.value] &&
           [r.title,r.note,r.field,r.rank,r.source,r.follow?.note].join(" ").toLowerCase().includes(q));
         list.replaceChildren();
         if (!relevant.length) list.append(minor(t("No matching reviews.","没有符合条件的记录。")));
@@ -413,16 +448,17 @@
       filter.addEventListener("change",refreshList);
       refreshList();
       show(h(t("Reading journal","阅读日志")),
-        wrap("stats",number(t("Saved","已记录"),rows.length),number(t("Due","待回访"),s.due),number(t("Mean rating","初评均值"),s.mean)),
-        wrap("stack",minor(t("Stored on this device. Revisit a paper six months after saving it. Open this journal to check due papers.",
-          "仅保存在本机。初评六个月后，可在这里查看到期的论文。")),rows.length && stats,weekly()),
+        wrap("stats",number(t("Saved","已记录"),rows.length),number(t("Not revisited","未回访"),s.pending),number(t("Mean rating","初评均值"),s.mean)),
+        minor(t("Revisit anytime. Your initial rating stays unchanged on this device.",
+          "随时查看或回访，初评会原样保存在本机。")),
         rows.length ? wrap("stack",wrap("row",wrap("grow",query),wrap("",filter)),list,
           button(t("Export all reviews as JSON","导出所有记录为 JSON"),()=>exportFile(rows),"quiet")) :
           wrap("card stack",element("h3","",t("Start with one paper","从一篇论文开始")),
             text(t("Switch to Blind, then choose Blind review beside a paper title.",
-              "切换到「盲读」，点击论文标题旁的「盲读初评」。"))));
+              "切换到「盲读」，点击论文旁的初评按钮。"))),
+        wrap("stack rail",rows.length && stats,weekly()));
     };
     return {host, floating, notebook, review, close, isOpen: () => dialog.open, showError};
   }
-  globalThis.BlindUI = Object.freeze({create, makeTrigger, watchTheme});
+  globalThis.BlindUI = Object.freeze({create, makeTrigger, profileHeader, watchTheme});
 })();

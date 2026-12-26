@@ -287,6 +287,40 @@ test("Scholar profile variants and two-part citations resolve the same three ran
   }
 });
 
+test("COLT resolves Scholar and PMLR editions to the same three catalog entries", () => {
+  for (const input of [
+    "The Thirty Eighth Annual Conference on Learning Theory, 2025",
+    "Proceedings of Thirty Eighth Conference on Learning Theory",
+    "Proceedings of the Thirty-Eighth Annual Conference on Learning Theory (COLT 2025), 4511–4564",
+    "P Peng, H Xu - The 38th Annual Conference on Learning Theory, 2025 - proceedings.mlr.press",
+    "38th Conference on Learning Theory (COLT), 2025",
+    "The Fortieth Annual Conference on Learning Theory",
+    "Proceedings of the Thirteenth Annual Conference on Computational Learning Theory (COLT 2000)",
+    "Conference on Computational Learning Theory"
+  ]) {
+    const result = api.findRankings(input, true);
+    assert.equal(result.ambiguous, false, input);
+    assert.deepEqual(venueSummary(result.ccf), [["COLT", "B"]], input);
+    assert.deepEqual(venueSummary(result.core), [["COLT", "A*"]], input);
+    assert.deepEqual(venueSummary(result.th), [["COLT", "A"]], input);
+  }
+});
+
+test("an edition number cannot turn a different venue or a secondary track into COLT", () => {
+  for (const input of [
+    "The Thirty Eighth Annual Conference on Learning Theory Workshops, 2025",
+    "The 38th Annual Conference on Learning Theory, 2025, Short Papers",
+    "The 38th Annual Conference on Learning Theory (ALT)",
+    "Proceedings of the Thirty-Eighth Workshop on Learning Theory (COLT)",
+    "The Thirty Eighth Annual Conference on Learning Theory and Practice",
+    "The Thirty Eighth Annual Conference on Learning Theory in Education (COLT)",
+    "Proceedings of Machine Learning Research 291, 4511-4564",
+    "arXiv preprint arXiv:2607.18846"
+  ]) assert.deepEqual(badges(api.findRankings(input, true)), ["", "", ""], input);
+  const alt = api.findRankings("The Thirty-Eighth International Conference on Algorithmic Learning Theory", true);
+  assert.deepEqual(venueSummary(alt.ccf), [["ALT", "C"]]);
+});
+
 test("INFOCOM branded proceedings require the complete title and no secondary track", () => {
   for (const input of [
     "IEEE INFOCOM 2020-IEEE Conference on Computer Communications, 2194-2203, 2020",
@@ -297,6 +331,78 @@ test("INFOCOM branded proceedings require the complete title and no secondary tr
     "IEEE INFOCOM 2026-IEEE Conference on Computer Communications Workshops, 1-10, 2026",
     "IEEE INFOCOM 2020-IEEE Conference on Artificial Intelligence, 2020"
   ]) assert.deepEqual(badges(api.findRankings(input, true)), ["", "", ""], input);
+});
+
+test("Scholar proceedings variants agree with the corresponding catalog venue", () => {
+  for (const [text, code] of [
+    ["The Thirty Seventh Annual Conference on Learning Theory, 1200-1222, 2024", "COLT"],
+    ["Proceedings of the 1997 ACM SIGMOD international conference on Management of …, 1997", "SIGMOD"],
+    ["Proceedings of the 38th annual ACM SIGPLAN-SIGACT symposium on Principles of …, 2011", "POPL"],
+    ["Proceedings of the 16th ACM SIGPLAN international conference on Functional …, 2011", "ICFP"],
+    ["IEEE 65th Annual Symposium on Foundations of Computer Science (FOCS), 3-5", "FOCS"],
+    ["Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)", "SODA"],
+    ["ACM SIGOPS 28th Symposium on Operating Systems Principles …, 2021", "SOSP"],
+    ["31st USENIX Security Symposium (USENIX Security 22)", "USENIX Security"],
+    ["11th USENIX Symposium on Operating Systems Design and Implementation (OSDI …, 2014", "OSDI"],
+    ["8th USENIX Symposium on Networked Systems Design and Implementation (NSDI 11), 2011", "NSDI"],
+    ["14th USENIX Conference on File and Storage Technologies (FAST 16), 181-195, 2016", "FAST"],
+    ["2021 IEEE/ACM 43rd International Conference on Software Engineering (ICSE …, 2021", "ICSE"],
+    ["IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) …, 2022", "CVPR"],
+    ["SIGIR 2020: 43rd international ACM SIGIR conference on Research and …, 2020", "SIGIR"],
+    ["ECIR 2011: 33rd European Conference on Information Retrieval, 362-367, 2011", "ECIR"],
+    ["ICML 2014: International Conference on Machine Learning, 2014", "ICML"],
+    ["ACM SIGGRAPH 2008 papers, 1-10, 2008", "SIGGRAPH"],
+    ["Robotics: Science and Systems (RSS), 2022", "RSS"],
+    ["Proceedings of the 8th Asia-Pacific Workshop on Networking (APNet), 2025, 1–12", "APNet"],
+    ["Theoretical Computer Science 361 (2-3), 172-187, 2006", "TCS"],
+    ["The Journal of Machine Learning Research 11, 2449-2472", "JMLR"],
+    ["Proceedings of the ACM on Programming Languages 8 (OOPSLA2), 1249-1278, 2024", "PACM PL"]
+  ]) {
+    const actual = api.findRankings(text, true);
+    const expected = api.findRankings(code);
+    assert.equal(actual.ambiguous, false, text);
+    assert.ok(actual.ccf.length + actual.core.length + actual.th.length, text);
+    for (const source of ["ccf", "core", "th"]) {
+      assert.deepEqual(venueSummary(actual[source]), venueSummary(expected[source]), text);
+    }
+  }
+});
+
+test("edition after the sponsor still resolves the full conference name across catalogs", () => {
+  for (const [source, catalog] of [
+    ["ccf", context.CCFLensCatalog], ["core", context.CORELensCatalog], ["th", context.THCPLLensCatalog]
+  ]) {
+    for (const entry of catalog.entries) {
+      if (entry.kind !== "conference" || !/^(?:IEEE|ACM) /u.test(entry.name)) continue;
+      const text = entry.name.replace(" ", " 32nd ") + ", 2024";
+      assert.ok(api.findRankings(text, true)[source].includes(entry), text);
+    }
+  }
+});
+
+test("unify USENIX ATC spellings without assigning an event to a bare publisher", () => {
+  for (const text of ["USENIX ATC", "USENIX ATC, General Track, 1-14, 2006",
+    "2018 USENIX Annual Technical Conference (USENIX ATC 18), 57-70, 2018"]) {
+    const r = api.findRankings(text, true);
+    assert.ok(!r.ambiguous && r.ccf.length === 1 && r.core.length === 1 && r.th.length === 1);
+    assert.equal(r.th[0].abbreviation, "USENIX ATC");
+  }
+});
+
+test("conflicting evidence, unsafe prefixes, and other tracks cannot supply a main rank", () => {
+  for (const text of [
+    "USENIX, 249-264, 1995", "Image 2 (3), 9, 2011", "ACL 2, 43-45, 2025",
+    "IEEE/CVF Conference on Computer Vision and Pattern Recognition (ICCV …, 2025",
+    "ICML 2014: International Conference on Computer Vision, 2014",
+    "WWW 2020: 43rd international ACM SIGIR conference on Research and …, 2020",
+    "Proceedings 11th IEEE International Symposium on High Performance …, 2002",
+    "2011 IEEE International Symposium on Parallel and Distributed Processing …, 2011",
+    "International Conference on Software Engineering …, 2024",
+    "COLT, 2025, Doctoral Consortium", "CVPR, 2024, Challenge Track", "ICLR, 2025, Tiny Papers",
+    "ACM SIGCOMM Computer Communication Review 29 (4), 251-262, 1999",
+    "Findings of the Association for Computational Linguistics: ACL 2024, 4998-5017, 2024",
+    "ACM SIGGRAPH 2014 Courses, 1-21, 2014", "Proceedings of the VLDB Endowment 16 (3), 1-10, 2023"
+  ]) assert.deepEqual(badges(api.findRankings(text,true)), ["", "", ""], text);
 });
 
 test("Scholar truncation inside bibliographic numbers requires an intact venue name", () => {

@@ -176,7 +176,12 @@ test("end-to-end reading, reveal, follow-up and data controls", {
       assert.equal(await opacity(),"1");
       assert.equal(await badge.evaluate(e=>e.inert),false);
       await shot("03-reveal");
-      await btn("Back to paper").click();
+      await btn("Revisit").click();
+      await btn("Save follow-up").waitFor();
+      await btn("Cancel").click();
+      await page.getByRole("combobox",{name:"Filter by status"}).selectOption("1");
+      await btn("Revisit").waitFor();
+      await btn("Close").click();
       await items.first().click();
       await items.nth(1).click();
       await btn("Reveal without saving").click();

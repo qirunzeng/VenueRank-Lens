@@ -23,7 +23,7 @@ const fixtures = [
   {
     name: "Scholar profile",
     url: "https://scholar.google.com/citations?user=person",
-    html: `<div id="gsc_prf"><a id="keep">Follow</a><div id="gsc_prf_i">Profile name</div></div><div id="gsc_rsb_st">h-index</div>
+    html: `<div id="gsc_prf"><a id="gsc_prf_btnf">Follow</a><div id="gsc_prf_i">Profile name</div></div><div id="gsc_rsb_st">h-index</div>
       <table><tr class="gsc_a_tr"><td class="gsc_a_t">
       <a class="gsc_a_at" href="/citations?citation_for_view=person:paper">Idea</a>
       <div id="early" class="gs_gray">Researcher</div><div class="gs_gray">ICML</div></td>
@@ -115,7 +115,7 @@ async function check(expected, extra) {
   const one = s => document.querySelector(s);
   const hidden = node => {
     for (let item = node; item; item = item.parentElement) {
-      if (getComputedStyle(item).opacity === "0") return true;
+      if (getComputedStyle(item).opacity === "0" || getComputedStyle(item).display === "none") return true;
     }
     return getComputedStyle(node).visibility === "hidden";
   };
@@ -143,6 +143,7 @@ async function check(expected, extra) {
   if (one("#download-button-info")) expect(!one("#keep").hasAttribute("aria-describedby"), "author description disconnected");
   if (one("#raw")) expect(hidden(one("#raw")) && !hidden(one(".title")), "bare DBLP text");
   if (extra) expect(hidden(one(extra)), "profile metadata");
+  if (one("#gsc_prf_btnf")) expect(hidden(one("#gsc_prf_btnf")), "follow action collapsed");
   if (papers[1]) expect(!papers[1].url, "unsafe URL dropped");
 
   const action = document.createElement("span");
@@ -176,6 +177,7 @@ async function check(expected, extra) {
   await Promise.resolve();
   expect(!early.inert && !hidden(early) && existing.inert, "off preserves pre-existing inert");
   if (extra) expect(!hidden(one(extra)), "profile restored");
+  if (one("#gsc_prf_btnf")) expect(!hidden(one("#gsc_prf_btnf")), "follow action restored");
   root.remove();
   BlindSites.scan();
   expect(!early.hasAttribute("data-bs-mask") && !early.inert, "detached fields released");

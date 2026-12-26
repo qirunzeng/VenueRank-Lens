@@ -72,8 +72,8 @@ for (const backend of ["chrome", "gm"]) {
     assert.deepEqual(changes, ["off", "blind"]);
   });
 
-  test(`${backend}: one initial rating per paper survives a follow-up`, async () => {
-    const { model, setTime } = load(backend);
+  test(`${backend}: one initial rating per paper survives an immediate follow-up`, async () => {
+    const { model } = load(backend);
     const first = await model.first(paper, { score: 5, ai: 2, field: " ML ", note: " Original " });
     assert.equal(first.title, paper.title.trim());
     assert.equal(first.url, "https://arxiv.org/abs/2401.01234");
@@ -81,16 +81,18 @@ for (const backend of ["chrome", "gm"]) {
     assert.equal(first.field, "ML");
     assert.equal(first.note, "Original");
     assert.equal(first.follow, null);
+    assert.ok(!("due" in first));
+    assert.equal(model.stats(await model.all()).pending, 1);
     assert.ok(!("abstract" in first));
     const samePaper = { title: "New title", url: first.url };
     await assert.rejects(model.first(samePaper, { score: 1 }));
     assert.deepEqual(await model.get(first.id), structuredClone(first));
 
-    setTime(first.due);
     const updated = await model.revisit(first.id, { score: 3, note: " Later ", influenced: true });
     const expected = {
-      ...first, follow: { saved: first.due, score: 3, note: "Later", influenced: true }
+      ...first, follow: { saved: first.saved, score: 3, note: "Later", influenced: true }
     };
+    assert.equal(model.stats(await model.all()).pending, 0);
     assert.deepEqual(structuredClone(updated), expected);
     await assert.rejects(model.first(paper, { score: 1 }));
     assert.deepEqual(await model.get(first.id), expected);
@@ -98,6 +100,21 @@ for (const backend of ["chrome", "gm"]) {
     assert.equal(await model.get(first.id), null);
     await assert.rejects(model.revisit(first.id, { score: 4 }));
     assert.equal((await model.all()).length, 0);
+  });
+
+  test(`${backend}: legacy follow-up dates are ignored without rewriting saved entries`, async () => {
+    const { model, data } = load(backend);
+    const original = await model.first(paper, { score: 2, note: "Original" });
+    const legacy = { ...structuredClone(original), due: original.saved + 180 * 86400000 };
+    const key = "paper." + original.id;
+    data.set(key, structuredClone(legacy));
+    assert.equal(model.stats(await model.all()).pending, 1);
+    assert.deepEqual(data.get(key), legacy);
+    const updated = await model.revisit(original.id, { score: 4, note: "Now" });
+    assert.deepEqual(data.get(key), { ...legacy, follow: structuredClone(updated.follow) });
+    assert.equal(updated.follow.score, 4);
+    assert.ok(updated.follow.saved < legacy.due);
+    assert.equal(model.stats(await model.all()).pending, 0);
   });
 
   test(`${backend}: simultaneous first ratings for the same article cannot overwrite one another`, async () => {
@@ -197,19 +214,7 @@ test("unrecognized links use a normalized, site-scoped title without storing the
   assert.notEqual(saved.id, load("chrome", { hostname: "arxiv.org" }).model.keyFor(fallback));
 });
 
-test("six calendar months clamp to the last valid local day, including leap years", () => {
-  const { model } = load();
-  for (const [start, end] of [
-    [[2023, 7, 31], [2024, 1, 29]],
-    [[2024, 7, 31], [2025, 1, 28]],
-    [[2024, 2, 31], [2024, 8, 30]],
-    [[2024, 11, 15], [2025, 5, 15]]
-  ]) {
-    assert.equal(model.dueDate(new Date(...start, 15, 30).getTime()), new Date(...end, 15, 30).getTime());
-  }
-});
-
-test("statistics separate due reviews, follow-ups, tied predictions and differing AI ratings", () => {
+test("statistics separate pending reviews, follow-ups, tied predictions and differing AI ratings", () => {
   const { model } = load();
   const entries = [
     { score: 5, ai: 1, field: "ML", rank: "A", due: 1, follow: { score: 4, influenced: true } },
@@ -217,11 +222,11 @@ test("statistics separate due reviews, follow-ups, tied predictions and differin
     { score: 1, ai: 5, field: "ML", rank: "A", due: 1, follow: { score: 3 } },
     { score: 4, ai: 4, field: "", rank: "A", due: 1, follow: { score: 4 } },
     { score: 2, field: "HCI", due: 10 },
-    { score: 5, field: "HCI", due: 11 }
+    { score: 5, field: "HCI" }
   ];
   assert.equal(model.stats([]).mean, "–");
-  assert.deepEqual(structuredClone(model.stats(entries, 10)), {
-    due: 1, reviewed: 4, impact: 1, mean: "3.0",
+  assert.deepEqual(structuredClone(model.stats(entries)), {
+    pending: 2, reviewed: 4, impact: 1, mean: "3.0",
     compared: 3, closer: 1, aiCloser: 1,
     fields: [
       { key: "ML", count: 3, average: "2.3", change: "1.7" },

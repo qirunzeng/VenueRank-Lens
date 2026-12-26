@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VenueRank Lens
 // @namespace    https://github.com/qirunzeng/VenueRank-Lens
-// @version      1.3.0
+// @version      1.3.1
 // @description  View CCF, ICORE and TH-CPL rankings or read papers blind and keep a private review journal.
 // @author       Qirun Zeng
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAACxLAAAsSwGlPZapAAAH8klEQVRYw7WX6VNUZxrFb5V/wPjBKj/OKJG1AREEGmRfm26gWRoaENmUpWURRBqjstoINjsINK3cGQt1AB1UcMXRxGTUJJpoZhI30GjUEEodHRcUNWee+wJNQ4g6qbGrTtHVVdzfOfd9nlP3ctwsH1mMbl6wckeULEZfGKRsb5IodTqmKEGtugBBihZdQESzzp+pUecbJqiByVtep/MOqdN5hdY2eYVUF3oFa6M8ZNXzuHd9gpX6+bLYHd1S5fYxaYweBEdQtA6S6DYERrUiUNGCAEGR20Bg+IU3kRpBUPjK6+Ejr4NPaC28Q2rgJSi4Gp4yLTylW+EhrRxzk1R2ewdr5s8KD4rWWwTFtA8zKEkigKOMwAI0spnA41A/AUryEcChdfCeBAvQYILKBGgVPIIq4U5yk2yBW2AFlgVuHhb7a8ynwUMT+LkEHfxf03r/ZtoqBnUXoJIKAmuwLGAzXAX5l0PsVzro4VE812AgMFpX9GHSToAJ6upfBhe/Uoh9SyD2KYaTT/FGBlcouudQ0pHff7ZvT+viR2DfcbAzgZ29i+DkvQmOXhtHFArFHC4wYpvNh05rAHsxMBw9N2Cpx8dw8Fgv4giaMtvZCon53Wdw4MgldO79Eg3tJ6Fatwt+8urfTOsu0yA6uxV5zT0o2dWPrb0DKN6xH2IhMUENYPf1cHArhIOrOpnzCWsomS1tgqoDb34BXpFevgGevwaevgJ+ejSKzt6vII9rNKT1VWqh3t2PznuXceDJDRx+9gNOjN7Gpy9/xNlXdxGcUE1ggroXwt5NDftlBVgiyGVdEUdlUTPb2aZk8czAGMFfGBl4PAbcH/0FV4afIZ3uSGheK2qGvgZ//wq6Hw9hPxk49PQHDDy/hU9e/IgzY3cgT6qeAruug51rPuxc1sLWOa+ao5bSG5+tr6IGic3dSF7dgdczDDyZMDDy/A1u/HsMmm0DWF6/C7V3LmH7yGV0PRrE3/5zA/1Pb+IYGThFBv5BBkITtYit+QucAj5m4MXiPFIubJ1y9JyntIo3nuSIgu3IPTaAJJV+moFnRgaGn73B4MMxbG4+jpjandDe/ga6n7/HX8nAPjLQ8/MVdN36Didf3MZnL+8gZEUlsg8dgURVQ6kJ7LxGgMPGMZvn3CWVvPEkh6v1zEBiRrvBwOjrKQOPyMCVu49x9IshpBfshF+qFlGl7QjNrodfrAZOvoUTCfPQeOITnCYDwfFbyMBhSDJrYCOAnbIJngWR42qeIyhvPMlh63TIPXocK9La2ABevzmC8q37kJGrhzymilZpCvAu5bd0sUGULteMG1ithTWBrZdmklbDyiGD5wjKG++tPL8Va8hAfGoLM1BR0/vewJnKbdzNBjEorhxZhw4hULWVgUUOKlIGrOzTeU7sU8Ibt1To2hasOXIMy1c2MwNtHQPvBNl7FcBTUQZ5Vh2SNR1Yu30vKg8PoP/hIBvEoNgyZPUfQoCqahJMSoOFXSrPOfsU8cYtFZLXjBwyEJfSyM7/4nd0CyM1UMTXIDO/A6XaXjTyp8Dvv4Dcoj2Ql+mw8foXhkHcMzGIfbQJR2kTTlIfSGJKyEA/AjK2wGpJGiyXpMLSbhUZSOE5R68NvHFLBec2IefwUSiTG966gt8Oj6Kkrg8RlXqsv3YOlbe+Rsvwv9D58Br2Uh8cfHITR6iQ/k4GApXFzIB/esUEeCUsFqfAfHESz1Et8sYtJctpGDeQWPfWFbz0k2DgIMIr26G+ehaamxfQdO+f2PngKnrIgHEj+kdvQmZfH/zSNRPgZJjbJsHUJpHn7JcV8sYtJaV1yj58BLIIDavgmSt47+kbXHvwkhkorj2A8C06ZqDsxnnU3/3W0Ii9E414nI7BXZrPDPimljOwmU0iKQGmohU8Z+dawLN6dBmvx6CsWrYyQlmszGxB8ZYuaJsOgu86jdPnh3DzwSiu3p80sB9hFW3MQPHQl9h64wLKTp3A2j93I027A0kl2xCyajODZvYdJANl42DrFaR4mFrFkQHxWv3kNAstJZRF4blPEaXRM0WWt0GSVQ23yE2wEWfB0T0PKnUH+s4MoYhWNKyiFaoBWrGcKti6qGi3UyGWF8A/Q4Ow4gaElzYxqc+egs+qUgZeJFpOisNHlrF6brF4TQ2rRpLQUm6RxSgd/ArldKYzVXT5HNL27IUsjypVrIK7Px2bXw6sndMhzdMidXcPir4/N+v/CtdcKs3BIisCW8USPAYfWURXc9TJJePVmG1oKXvPPDjJ1HCSquFMf70TyxBaWI9kfg82XvycXXDDN58jcnMLaRv7zn67+BmSdnRCtk4L97gNsPfPgp3vahLdGcckA9jEUgkTi2gsNFcUcTaOmSnWjpmGejRqqXFN29uVsLRfBe+kEqT37EPp0Hkm4btnQhHMbBPGz5bd4uXT0zLoBNgiSoBjgZkimbNxSBeJlqpmgCegRuCp9Uk2TLLIaRVppWGoJs92kQCdkdaEQcfBkzKxiLDihAdDS/u0kdnSTgcT1DZxaoUmJ/k9087UAnPFCD0Sz2FPxpb2qZvelVaAmjHo70v7K5lFbjS8F9jaJsw1X5wy+KHS/iq9meL6woWKP0x7OzIVJZgTdPiDpJ2efPiPpuHms74fikQp8xdZx3cRcOz/lXYqdeTYQvPIrgUi5fx3viWbmsbMMxEpo6ip1JS0nqA6Ssq0wFyQ4n1VT3D1n0wVUcI1Z2P9F790cGtbYQT3AAAAAElFTkSuQmCC
@@ -32,7 +32,7 @@
   "use strict";
   if (["scholar.google.com", "dl.acm.org", "ieeexplore.ieee.org", "dblp.org", "dblp.uni-trier.de", "arxiv.org", "www.arxiv.org"].includes(location.hostname)) {
     const run = () => {
-      GM_addStyle("/* Start masking known publication fields before the first scan. Opacity keeps\n   the layout measurable for VenueRank Lens. sites.js also makes fields inert. */\nhtml:not([data-bs-off]) :is([data-bs-mask], .ccf-lens-details):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site=\"scholar.google.com\"]:not([data-bs-off]) :is(\n  .gs_ri .gs_a, .gs_ri .gs_fl a[href*=\"cites=\"], .gsc_a_tr .gs_gray,\n  .gsc_a_tr .gsc_a_c, .gsc_a_tr .gsc_a_y,\n  #gsc_oci_table .gsc_oci_value:not(:has(#gsc_oci_descr)):not([data-bs-readable]),\n  body:has(.gsc_a_tr) :is(#gsc_prf_i, #gsc_prf_pu, #gsc_prf:not(:has(#gsc_prf_i)), #gsc_rsb_st, #gsc_rsb_cit, #gsc_rsb_co)\n):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site$=\"arxiv.org\"]:not([data-bs-off]) :is(\n  li.arxiv-result .authors, li.arxiv-result .comments, li.arxiv-result .journal-ref,\n  li.arxiv-result p.is-size-7:not(.abstract, .list-title),\n  dd .list-authors, dd .list-comments, dd .list-journal-ref,\n  #abs .authors, #abs .dateline, .submission-history, .ltx_authors, .ltx_dates,\n  #abs-outer .header-breadcrumbs-mobile, #abs-outer .trackback-link, #abs-outer .context-id, #articles > h3,\n  #abs .metatable tr:has(.comments, .jref, .doi, .journal-ref, .arxivid, .arxivdoi)\n):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site=\"dl.acm.org\"]:not([data-bs-off]) :is(\n  .issue-item .loa, .issue-item .issue-item__authors,\n  .issue-item .issue-item__detail:not(:has(.issue-item__title, .issue-item__abstract, .abstract, .abstractSection)),\n  .issue-item .citation-count, .issue-item .metrics, .citation .loa, .citation .citation__subtitle,\n  .article-header .loa, .article-header .author-info, .article-header .publication-date\n):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site=\"ieeexplore.ieee.org\"]:not([data-bs-off]) :is(\n  :is(xpl-results-item, .List-results-items) :is(.author, .authors, .authors-info, .stats,\n    .description:not(:has(.abstract, .abstract-text, .result-item-abstract))),\n  xpl-document-header :is(.authors-container, .document-header-meta), xpl-document-authors,\n  xpl-document-metrics, .doc-abstract-publishedIn\n):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site^=\"dblp.\"]:not([data-bs-off]) :is(\n  .entry .nr, .publ-list .year, cite.data > a:not(:has(.title))\n):not([data-bs-revealed], [data-bs-revealed] *) {\n  opacity: 0 !important;\n  pointer-events: none !important;\n  user-select: none !important;\n  transition: none !important;\n}\n\n/* DBLP puts unwrapped author names and years directly in cite. Keep the\n   title readable and let the venue link remain measurable behind its mask. */\nhtml[data-bs-site^=\"dblp.\"]:not([data-bs-off])\n  :is(cite.data, .entry cite):has(.title, > [itemprop=\"name\"]):not([data-bs-revealed] *) {\n  visibility: hidden !important;\n}\nhtml[data-bs-site^=\"dblp.\"]:not([data-bs-off])\n  :is(cite.data, .entry cite):not([data-bs-revealed] *) > :is(.title, [itemprop=\"name\"], a:has(.title), a[data-bs-mask]) {\n  visibility: visible !important;\n}\n");
+      GM_addStyle("/* Start masking known publication fields before the first scan. Opacity keeps\n   the layout measurable for VenueRank Lens. sites.js also makes fields inert. */\nhtml:not([data-bs-off]) :is([data-bs-mask], .ccf-lens-details):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site=\"scholar.google.com\"]:not([data-bs-off]) :is(\n  .gs_ri .gs_a, .gs_ri .gs_fl a[href*=\"cites=\"], .gsc_a_tr .gs_gray,\n  .gsc_a_tr .gsc_a_c, .gsc_a_tr .gsc_a_y,\n  #gsc_oci_table .gsc_oci_value:not(:has(#gsc_oci_descr)):not([data-bs-readable]),\n  body:has(.gsc_a_tr) :is(#gsc_prf_i, #gsc_prf_pu, #gsc_prf:not(:has(#gsc_prf_i)), #gsc_rsb_st, #gsc_rsb_cit, #gsc_rsb_co)\n):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site$=\"arxiv.org\"]:not([data-bs-off]) :is(\n  li.arxiv-result .authors, li.arxiv-result .comments, li.arxiv-result .journal-ref,\n  li.arxiv-result p.is-size-7:not(.abstract, .list-title),\n  dd .list-authors, dd .list-comments, dd .list-journal-ref,\n  #abs .authors, #abs .dateline, .submission-history, .ltx_authors, .ltx_dates,\n  #abs-outer .header-breadcrumbs-mobile, #abs-outer .trackback-link, #abs-outer .context-id, #articles > h3,\n  #abs .metatable tr:has(.comments, .jref, .doi, .journal-ref, .arxivid, .arxivdoi)\n):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site=\"dl.acm.org\"]:not([data-bs-off]) :is(\n  .issue-item .loa, .issue-item .issue-item__authors,\n  .issue-item .issue-item__detail:not(:has(.issue-item__title, .issue-item__abstract, .abstract, .abstractSection)),\n  .issue-item .citation-count, .issue-item .metrics, .citation .loa, .citation .citation__subtitle,\n  .article-header .loa, .article-header .author-info, .article-header .publication-date\n):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site=\"ieeexplore.ieee.org\"]:not([data-bs-off]) :is(\n  :is(xpl-results-item, .List-results-items) :is(.author, .authors, .authors-info, .stats,\n    .description:not(:has(.abstract, .abstract-text, .result-item-abstract))),\n  xpl-document-header :is(.authors-container, .document-header-meta), xpl-document-authors,\n  xpl-document-metrics, .doc-abstract-publishedIn\n):not([data-bs-revealed], [data-bs-revealed] *),\nhtml[data-bs-site^=\"dblp.\"]:not([data-bs-off]) :is(\n  .entry .nr, .publ-list .year, cite.data > a:not(:has(.title))\n):not([data-bs-revealed], [data-bs-revealed] *) {\n  opacity: 0 !important;\n  pointer-events: none !important;\n  user-select: none !important;\n  transition: none !important;\n}\n\n/* DBLP puts unwrapped author names and years directly in cite. Keep the\n   title readable and let the venue link remain measurable behind its mask. */\nhtml[data-bs-site^=\"dblp.\"]:not([data-bs-off])\n  :is(cite.data, .entry cite):has(.title, > [itemprop=\"name\"]):not([data-bs-revealed] *) {\n  visibility: hidden !important;\n}\nhtml[data-bs-site^=\"dblp.\"]:not([data-bs-off])\n  :is(cite.data, .entry cite):not([data-bs-revealed] *) > :is(.title, [itemprop=\"name\"], a:has(.title), a[data-bs-mask]) {\n  visibility: visible !important;\n}\n\n/* Separate the action from the paper link, including on sites where the\n   inline trigger wraps. A block heading needs vertical space, not an indent. */\n[data-blind-scholar=\"paper\"] {\n  margin: 6px 4px 6px 12px !important;\n  max-width: calc(100% - 16px) !important;\n}\n:is(h1, h2, h3, h4, .gs_rt, .list-title, .issue-item__title) + [data-blind-scholar=\"paper\"] {\n  margin: 8px 0 !important;\n}\n\n/* Collapse identifying chrome instead of leaving a blank profile or a\n   floating Follow button. Never apply these rules outside the article list. */\nhtml[data-bs-site=\"scholar.google.com\"]:not([data-bs-off])\nbody:has(.gsc_a_tr):not(:has(#gsc_bdy[data-tab]:not([data-tab=\"gsc_prf_t-art\"]))) :is(\n  #gsc_prf, #gsc_prf_w, #gsc_rsb, .gsc_rsb, #gsc_prf_t_wrp, #gsc_a_sp,\n  #gsc_rsb_cit, #gsc_rsb_st, #gsc_rsb_co, #gsc_rsb_mnd,\n  #gsc_a_t thead, #gsc_lwp:has(#gsc_bpf_more:disabled):not(:has(#gsc_a_t))\n) { display: none !important; }\n\n/* Metadata remains measurable for the venue matcher. Removing it from\n   flow prevents differences in row height from disclosing a hidden rank. */\nhtml[data-bs-site=\"scholar.google.com\"]:not([data-bs-off]) :is(\n  .gsc_a_tr:not([data-bs-revealed]) :is(.gs_gray, .ccf-lens-details),\n  .gs_ri:not([data-bs-revealed], [data-bs-revealed] *) > :is(.gs_a, .ccf-lens-details)\n) {\n  position: absolute !important;\n  width: 1px !important;\n  height: 1px !important;\n  padding: 0 !important;\n  margin: 0 !important;\n  overflow: hidden !important;\n  clip-path: inset(50%) !important;\n}\n\nhtml[data-bs-site=\"scholar.google.com\"]:not([data-bs-off]) :is(#gsc_art, #gsc_lwp):has(#gsc_a_t) {\n  margin: 0 auto !important;\n  max-width: 884px !important;\n  width: calc(100% - 32px) !important;\n  padding: 0 !important;\n  text-align: start !important;\n}\nhtml[data-bs-site=\"scholar.google.com\"]:not([data-bs-off]) #gsc_a_tw {\n  margin: 0 !important;\n  overflow: visible !important;\n  padding: 0 !important;\n}\n\n/* The header and the original table are siblings only during blind reading. */\n[data-blind-scholar=\"profile\"] + #gsc_a_t {\n  color-scheme: light dark;\n  --bs-ink: #1b263a;\n  --bs-secondary: #58647a;\n  --bs-line: #e4e8ef;\n  --bs-paper: #fff;\n  --bs-link: #2856b5;\n  display: block !important;\n  width: 100% !important;\n  margin: 0 !important;\n  padding: 0 !important;\n  counter-reset: bs-item;\n  font: 400 14px/1.5 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif !important;\n  border-bottom: 1px solid var(--bs-line);\n  background: var(--bs-paper) !important;\n  border-radius: 0 0 14px 14px;\n}\n[data-blind-scholar=\"profile\"][data-venue-theme=\"dark\"] + #gsc_a_t {\n  color-scheme: dark;\n  --bs-ink: #edf1ff; --bs-secondary: #b2bad0; --bs-line: #343c4e;\n  --bs-paper: #191d2b; --bs-link: #b3ceff;\n}\n@media (prefers-color-scheme:dark) {\n  [data-blind-scholar=\"profile\"][data-venue-theme=\"system\"] + #gsc_a_t {\n    --bs-ink: #edf1ff; --bs-secondary: #b2bad0; --bs-line: #343c4e;\n    --bs-paper: #191d2b; --bs-link: #b3ceff;\n  }\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t tbody { display: block !important; }\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr {\n  display: grid !important;\n  grid-template-columns: max-content max-content minmax(0,1fr);\n  column-gap: 18px;\n  counter-increment: bs-item;\n  padding: 17px 18px !important;\n  border-top: 1px solid var(--bs-line) !important;\n  background: transparent !important;\n  height: auto !important;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr > td {\n  border: none !important;\n  padding: 0 !important;\n  width: auto !important;\n  height: auto !important;\n  background: transparent !important;\n  text-align: start !important;\n  color: var(--bs-secondary) !important;\n  font: inherit !important;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr > .gsc_a_t {\n  display: grid !important;\n  grid-column: 1 / -1;\n  grid-template-columns: 26px minmax(0, 1fr) auto;\n  align-items: center;\n  column-gap: 18px;\n  row-gap: 3px;\n  position: relative;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_t::before {\n  content: counter(bs-item, decimal-leading-zero);\n  font-size: 13px;\n  color: var(--bs-secondary);\n  font-variant-numeric: tabular-nums;\n  grid-area: 1 / 1;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_at {\n  grid-area: 1 / 2;\n  color: var(--bs-ink) !important;\n  font: 550 16px/1.45 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif !important;\n  overflow-wrap: anywhere;\n  text-decoration: none !important;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_at:is(:hover,:focus-visible) {\n  color: var(--bs-link) !important;\n  text-decoration: underline !important;\n  text-underline-offset: 3px;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t [data-blind-scholar=\"paper\"] {\n  grid-area: 1 / 3;\n  margin: 0 !important;\n  max-width: 100% !important;\n  justify-self: end;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr:not([data-bs-revealed]) > :is(.gsc_a_c,.gsc_a_y) {\n  display: none !important;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] :is(.gs_gray, .ccf-lens-details) {\n  grid-column: 2 / -1;\n  overflow-wrap: anywhere;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .ccf-lens-details {\n  justify-self: start;\n  width: fit-content;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] :is(.gs_gray,.gsc_a_c a,.gsc_a_y span) {\n  color: var(--bs-secondary) !important;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_c {\n  display: flex !important;\n  align-items: baseline;\n  gap: 4px;\n  direction: ltr;\n  margin-inline-start: 44px;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed]:has(.gsc_a_y:not(:empty)) .gs_gray .gs_oph,\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed]:has([data-inline-year]) .gsc_a_y {\n  display: none !important;\n}\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_y span { display:inline !important; }\n[data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_c:not(:empty, :has(a:empty))::before { content: \"Cited by \"; }\n[data-blind-scholar=\"profile\"]:lang(zh) + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_c:not(:empty, :has(a:empty))::before { content: \"被引 \"; }\n@media (max-width:600px) {\n  [data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr { padding: 14px 8px !important; }\n  [data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr > .gsc_a_t {\n    grid-template-columns: minmax(0, 1fr) auto;\n    column-gap: 12px;\n  }\n  [data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_t::before { display:none; }\n  [data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_at { grid-column:1; font-size:15px !important; }\n  [data-blind-scholar=\"profile\"] + #gsc_a_t [data-blind-scholar=\"paper\"] { grid-column:2; }\n  [data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] :is(.gs_gray, .ccf-lens-details) { grid-column:1 / -1; }\n  [data-blind-scholar=\"profile\"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_c { margin-inline-start:0; }\n}\n");
 
 // WebExtension/sites.js
 (() => {
@@ -134,7 +134,7 @@
         extra.push(node);
       }
     };
-    const paper = (root, titleNode, { anchor, link, abstract, fields, source } = {}) => {
+    const paper = (root, titleNode, { anchor, link, abstract, fields, source, inlineYear } = {}) => {
       if (!root || !titleNode || seen.has(root) || titleNode.closest("[hidden], [aria-hidden='true']")) return;
       if (titleNode.checkVisibility && !titleNode.checkVisibility({ checkVisibilityCSS: true })) return;
       const title = isArxiv ? text(titleNode).replace(/^Title:\s*/iu, "") : text(titleNode);
@@ -156,7 +156,7 @@
       const target = link ?? titleNode.closest("a[href]") ?? titleNode.querySelector("a[href]");
       const url = directURL(typeof target === "string" ? target : target?.getAttribute("href"));
       papers.push({
-        root, anchor, title, url,
+        root, anchor, title, url, inlineYear,
         abstract: text(abstract).replace(/^Abstract:\s*/iu, ""),
         source: source || [...parts].join(" · ")
       });
@@ -174,7 +174,16 @@
         });
       }
       for (const root of all(document, ".gsc_a_tr")) {
+        // Scholar may print the year in the venue, a mobile-only span and a
+        // dedicated column. Keep one copy in the journal and the revealed row.
+        const lines = all(root, ".gsc_a_t .gs_gray").map(text);
+        const year = text(root.querySelector(".gsc_a_y"));
+        const inlineYear = /^\d{4}$/u.test(year) && lines.at(-1)?.endsWith(", " + year);
+        const cited = text(root.querySelector(".gsc_a_c"));
+        const source = [...lines, !inlineYear && year,
+          cited && (globalThis.BlindModel?.zh ? "被引 " : "Cited by ") + cited].filter(Boolean).join(" · ");
         paper(root, root.querySelector(".gsc_a_at"), {
+          source, inlineYear,
           fields: ".gsc_a_t .gs_gray, .gsc_a_c, .gsc_a_y, .ccf-lens-details"
         });
       }
@@ -397,14 +406,6 @@
       .replace(/^https:\/\/dblp\.(?:org|uni-trier\.de)\/rec\/(.+?)(?:\.html)?$/, "https://dblp.org/rec/$1")
       .replace(/^https:\/\/www\.arxiv\.org\//, "https://arxiv.org/");
   };
-  const dueDate = saved => {
-    const d = new Date(saved);
-    const day = d.getDate();
-    d.setDate(1);
-    d.setMonth(d.getMonth() + 6);
-    d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
-    return d.getTime();
-  };
   const score = n => Number.isInteger(n) && n >= 1 && n <= 5;
   const clean = (s, limit) => String(s || "").trim().slice(0, limit);
   const writing = new Set();
@@ -427,7 +428,7 @@
     if (!score(review.score) || !paper.title) throw Error(t("Choose a rating first.", "请先选择评分。"));
     const saved = Date.now();
     const entry = {
-      id, title: clean(paper.title, 500), url: articleURL(paper.url), saved, due: dueDate(saved),
+      id, title: clean(paper.title, 500), url: articleURL(paper.url), saved,
       score: review.score, note: clean(review.note, 2000), field: clean(review.field, 60),
       ai: score(review.ai) ? review.ai : null, source: clean(paper.source, 2500),
       rank: clean(paper.rank, 120), follow: null
@@ -474,7 +475,7 @@
   };
   const mode = preference("venue.mode", "rank", ["rank", "blind", "off"]);
   const theme = preference("venue.theme", "system", ["system", "light", "dark"]);
-  const stats = (items, now = Date.now()) => {
+  const stats = items => {
     const mean = values => values.length ? (values.reduce((a, b) => a + b, 0) / values.length).toFixed(1) : "–";
     const reviewed = items.filter(r => r.follow);
     const fields = new Map(), ranks = new Map();
@@ -494,7 +495,7 @@
     const comparison = reviewed.filter(e => e.ai && e.ai !== e.score);
     const distance = (e, k) => Math.abs(e.follow.score - e[k]);
     return {
-      due: items.filter(e => !e.follow && e.due <= now).length,
+      pending: items.length - reviewed.length,
       reviewed: reviewed.length, impact: reviewed.filter(e => e.follow.influenced).length,
       mean: mean(items.map(e => e.score)), fields: summary(fields), ranks: summary(ranks),
       compared: comparison.length, closer: comparison.filter(e => distance(e,"score") < distance(e,"ai")).length,
@@ -504,7 +505,7 @@
   globalThis.BlindModel = Object.freeze({ gm, api, zh, t,
     mode: mode.get, setMode: mode.set, listen: mode.listen,
     theme: theme.get, setTheme: theme.set, listenTheme: theme.listen,
-    keyFor, articleURL, dueDate, all, get, first, revisit, remove, stats });
+    keyFor, articleURL, all, get, first, revisit, remove, stats });
 })();
 
 ;
@@ -549,12 +550,27 @@
     button.primary{background:var(--accent);color:var(--on)}
     .small{font-size:13px;min-height:30px;padding:5px 10px}
     .quiet{background:none;color:var(--accent)} .danger{color:var(--danger)}
-    .trigger{font-size:13px;color:var(--accent);background:var(--hint);border:1px solid var(--line);
-      min-height:28px;border-radius:50px;padding:4px 11px;vertical-align:middle;white-space:nowrap}
+    .trigger{font-size:13px;color:var(--accent);background:var(--soft);
+      min-height:32px;border-radius:9px;padding:6px 11px;vertical-align:middle;white-space:nowrap}
+    .trigger:hover{background:var(--hint);border-color:var(--line);filter:none}
+    .trigger::after{content:"";width:6px;height:6px;border-top:1.5px solid;border-right:1.5px solid;
+      transform:rotate(45deg);margin:0 2px 0 1px}
+    .trigger.shown::after{transform:rotate(-45deg);margin-top:3px}
     .shown{background:var(--mint);color:var(--green)}
+    :host([data-blind-scholar=profile]){display:block;margin:clamp(15px,4vh,42px) 0 0}
+    .profile{display:flex;align-items:center;justify-content:space-between;gap:12px;
+      flex-wrap:wrap;background:var(--surface);border-radius:14px 14px 0 0;padding:18px}
+    .profile .brand{gap:12px}
+    .profile .brand i{width:38px;height:38px}
+    .profile h2{font-size:21px;letter-spacing:0}
+    .profile .minor{font-weight:400;letter-spacing:0;margin-top:2px}
+    .journal-link{color:var(--accent);background:var(--surface);border-color:var(--line)}
+    .journal-link svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+    @media(max-width:600px){.profile{padding:14px 8px}.profile .brand i{width:32px;height:32px}
+      .profile .brand{gap:8px}.trigger{padding:6px 9px}.profile button{font-size:13px;padding:6px 9px}}
     /* Generated from brand/icon.svg by brand/render-icons.cjs. */
     :host{--book-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22512%22%20height%3D%22512%22%20viewBox%3D%220%200%20512%20512%22%20role%3D%22img%22%20aria-labelledby%3D%22title%22%3E%3Ctitle%20id%3D%22title%22%3EVenueRank%20Lens%3C%2Ftitle%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22indigo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%22.4%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%23505fa3%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23303972%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23222855%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22paper%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%22.25%22%3E%3Cstop%20stop-color%3D%22%23fff%22%2F%3E%3Cstop%20offset%3D%22.72%22%20stop-color%3D%22%23f0faff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d1e7f7%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22mint%22%20x1%3D%220%22%20y1%3D%22.4%22%20x2%3D%221%22%20y2%3D%22.05%22%3E%3Cstop%20stop-color%3D%22%2377d9c7%22%2F%3E%3Cstop%20offset%3D%22.35%22%20stop-color%3D%22%23a8f0dc%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23cbfce6%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20id%3D%22tile%22%20fill%3D%22url(%23indigo)%22%20d%3D%22M173%206H339C402%206%20434%2010%20463%2037S506%20101%20506%20173V339C506%20411%20492%20448%20463%20475S402%20506%20339%20506H173C110%20506%2078%20502%2049%20475S6%20411%206%20339V173C6%20101%2020%2064%2049%2037S110%206%20173%206Z%22%2F%3E%3Cg%20id%3D%22book%22%3E%3Cpath%20fill%3D%22%2383dfcd%22%20d%3D%22M92%20164V344C151%20341%20205%20352%20256%20380C307%20352%20361%20341%20420%20344V164Q437%20164%20437%20183V351Q437%20371%20417%20370C355%20366%20311%20380%20276%20397Q256%20407%20236%20397C201%20380%20157%20366%2095%20370Q75%20371%2075%20351V183Q75%20164%2092%20164Z%22%2F%3E%3Cpath%20fill%3D%22url(%23paper)%22%20d%3D%22M109%20137Q109%20118%20128%20118C176%20117%20219%20130%20248%20153V358C217%20337%20174%20326%20127%20326Q109%20326%20109%20308Z%22%2F%3E%3Cpath%20fill%3D%22url(%23mint)%22%20d%3D%22M403%20137Q403%20118%20384%20118C336%20117%20293%20130%20264%20153V358C295%20337%20338%20326%20385%20326Q403%20326%20403%20308Z%22%2F%3E%3Crect%20fill%3D%22%23303972%22%20x%3D%22135%22%20y%3D%22202%22%20width%3D%22242%22%20height%3D%2256%22%20rx%3D%2216%22%20transform%3D%22rotate(-7%20256%20230)%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E")}
-    .trigger i,.brand i,.float i{display:inline-block;flex:none;height:17px;width:17px;
+    .brand i,.float i{display:inline-block;flex:none;height:17px;width:17px;
       background:var(--book-icon) center/contain no-repeat}
     .float{background:var(--float);color:var(--on);padding:10px 15px;font-size:13px;min-height:40px;
       border-radius:32px;box-shadow:0 4px 18px #14204e30,0 0 0 1px #ffffff40}
@@ -663,17 +679,37 @@
     });
     return btn;
   };
-  const makeTrigger = (host, fn) => {
+  const makeTrigger = (host, fn, compact) => {
     const btn = button("", fn, "trigger");
     const name = element("span");
-    btn.append(element("i"), name);
+    btn.append(name);
     mount(host, btn);
     return (revealed, title) => {
       const label = revealed ? t("Hide again", "重新隐藏") : t("Blind review", "盲读初评");
       btn.classList.toggle("shown", revealed);
-      name.textContent = label;
+      name.textContent = compact ? (revealed ? t("Hide","隐藏") : t("Review", "初评")) : label;
       btn.setAttribute("aria-label", label + " · " + title);
     };
+  };
+  const profileHeader = (notebook, hideAll) => {
+    const host = element("div");
+    host.setAttribute("data-blind-scholar","profile");
+    const count = minor("");
+    const heading = wrap("brand",element("i"),wrap("",h(t("Blind reading","盲读")),count));
+    const hide = button(t("Hide all","全部隐藏"),hideAll,"quiet small");
+    const journal = button(t("Reading journal","阅读日志"),notebook,"journal-link");
+    const icon = document.createElementNS("http://www.w3.org/2000/svg","svg");
+    icon.setAttribute("viewBox","0 0 24 24");
+    icon.setAttribute("aria-hidden","true");
+    const path = document.createElementNS(icon.namespaceURI,"path");
+    path.setAttribute("d","M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14");
+    icon.append(path);
+    journal.prepend(icon);
+    mount(host,wrap("profile",heading,wrap("row",hide,journal)));
+    return {host, update:(n,revealed) => {
+      count.textContent = zh ? n + " 篇论文" : n + (n === 1 ? " paper" : " papers");
+      hide.hidden = !revealed;
+    }};
   };
   const exportFile = items => {
     const a = element("a");
@@ -780,8 +816,9 @@
     const entrySummary = r => wrap("card stack",
       element("h3", "", t("First impression · ", "初评 · ") + r.score + "/5" + (r.field ? " · " + r.field : "")),
       r.note && text(r.note),
-      minor([fmt(r.saved), r.ai && t("AI score ", "AI 评分 ") + r.ai + "/5",
-        !r.follow && t("Revisit ", "建议回访 ") + fmt(r.due)].filter(Boolean).join(" · ")));
+      minor([fmt(r.saved), r.ai && t("AI score ", "AI 评分 ") + r.ai + "/5"].filter(Boolean).join(" · ")));
+    const revisitButton = r => button(r.follow ? t("Edit follow-up","编辑回访") : t("Revisit","立即回访"),
+      ()=>revisit(r),"small");
     const sourceInfo = r => wrap("stack", element("h3", "", t("Source", "论文出处")),
       text(r.source || t("See the original page for publication details.", "请在原网页查看出版信息。")),
       r.rank && minor(r.rank));
@@ -791,7 +828,7 @@
       show(wrap("", tag(t("Source revealed", "已揭晓出处")), h(paper.title)),
         sourceInfo(detail), entry ? entrySummary(entry) : minor(t("No review was saved.", "本次未保存评分。")),
         wrap("row spread rail", button(t("Hide again","重新隐藏"), () => { controls.reveal(paper,false); close(); },"quiet"),
-          button(t("Back to paper","返回论文"),close,"primary")));
+          entry && revisitButton(entry),button(t("Back to paper","返回论文"),close,"primary")));
     };
     const review = async paper => {
       if (!controls.valid(paper)) return;
@@ -800,13 +837,13 @@
       const intro = wrap("", tag(t("First impression","盲读初评")), h(paper.title),
         paper.abstract && element("p","paper",paper.abstract));
       if (entry) {
-        show(intro, entrySummary(entry), wrap("actions",button(t("View journal","阅读日志"),notebook),
+        show(intro, entrySummary(entry), wrap("actions",button(t("View journal","阅读日志"),notebook),revisitButton(entry),
           button(t("Reveal source","揭晓出处"),()=>after(paper,entry,controls.details(paper)),"primary")));
         return;
       }
       const {form,save,handle} = scoring();
-      form.append(minor(t("Saved on this device for a six-month follow-up. Avoid sensitive notes on web pages.",
-        "仅保存在本机，半年后可回访。请勿在网页内输入敏感内容。")),
+      form.append(minor(t("Saved on this device. Revisit anytime in your reading journal. Avoid sensitive notes on web pages.",
+        "仅保存在本机，可随时在阅读日志中查看和回访。请勿在网页内输入敏感内容。")),
         wrap("row spread rail",button(t("Reveal without saving","只看出处，不保存"),
           () => after(paper,null,controls.details(paper)),"quiet"),save));
       handle(async values => {
@@ -835,20 +872,19 @@
         },"danger")));
     };
     const journalItem = r => {
-      const due = !r.follow && r.due <= Date.now();
       const link = element("a","",t("Open paper","打开原文"));
       link.href = r.url;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       return wrap("entry stack",
-        minor([fmt(r.saved),r.field,r.score + "/5",due ? t("Due","待回访") : r.follow && t("Revisited","已回访")].filter(Boolean).join(" · ")),
+        minor([fmt(r.saved),r.field,t("Initial ","初评 ") + r.score + "/5",
+          r.follow && t("Follow-up ","回访 ") + r.follow.score + "/5"].filter(Boolean).join(" · ")),
         element("h3","",r.title),
         details(t("Review and source","查看评价和出处"),entrySummary(r),sourceInfo(r),
           r.follow && wrap("card stack",element("h3","", t("Follow-up · ","回访 · ") + r.follow.score + "/5"),
             r.follow.note && text(r.follow.note),minor(fmt(r.follow.saved) + (r.follow.influenced ? t(" · Influenced my research"," · 影响了我的研究") : ""))),
-          wrap("row spread",M.articleURL(r.url) && link,button(t("Delete","删除记录"),()=>confirmRemove(r),"quiet small danger"))),
-        wrap("row spread",minor(r.follow ? t("Follow-up ","回访 ") + r.follow.score + "/5" : t("Revisit ","建议回访 ") + fmt(r.due)),
-          button(r.follow ? t("Edit follow-up","编辑回访") : t("Revisit","记录回访"),()=>revisit(r),"small")));
+          wrap("row",button(t("Delete","删除记录"),()=>confirmRemove(r),"quiet small danger"))),
+        wrap("row spread",M.articleURL(r.url) && link,revisitButton(r)));
     };
     const weekly = () => {
       const topic = element("input");
@@ -903,11 +939,11 @@
       query.setAttribute("aria-label",query.placeholder);
       const filter = element("select");
       filter.setAttribute("aria-label",t("Filter by status","按状态筛选"));
-      [t("All papers","全部记录"),t("Due","待回访"),t("Revisited","已回访"),t("Influenced me","影响了我")].forEach((name,i)=>filter.append(new Option(name,String(i))));
+      [t("All papers","全部记录"),t("Not revisited","未回访"),t("Revisited","已回访"),t("Influenced me","影响了我")].forEach((name,i)=>filter.append(new Option(name,String(i))));
       const list = wrap("");
       const refreshList = () => {
         const q = query.value.trim().toLowerCase();
-        const relevant = rows.filter(r => [true,!r.follow && r.due<=Date.now(),!!r.follow,r.follow?.influenced][filter.value] &&
+        const relevant = rows.filter(r => [true,!r.follow,!!r.follow,r.follow?.influenced][filter.value] &&
           [r.title,r.note,r.field,r.rank,r.source,r.follow?.note].join(" ").toLowerCase().includes(q));
         list.replaceChildren();
         if (!relevant.length) list.append(minor(t("No matching reviews.","没有符合条件的记录。")));
@@ -925,18 +961,19 @@
       filter.addEventListener("change",refreshList);
       refreshList();
       show(h(t("Reading journal","阅读日志")),
-        wrap("stats",number(t("Saved","已记录"),rows.length),number(t("Due","待回访"),s.due),number(t("Mean rating","初评均值"),s.mean)),
-        wrap("stack",minor(t("Stored on this device. Revisit a paper six months after saving it. Open this journal to check due papers.",
-          "仅保存在本机。初评六个月后，可在这里查看到期的论文。")),rows.length && stats,weekly()),
+        wrap("stats",number(t("Saved","已记录"),rows.length),number(t("Not revisited","未回访"),s.pending),number(t("Mean rating","初评均值"),s.mean)),
+        minor(t("Revisit anytime. Your initial rating stays unchanged on this device.",
+          "随时查看或回访，初评会原样保存在本机。")),
         rows.length ? wrap("stack",wrap("row",wrap("grow",query),wrap("",filter)),list,
           button(t("Export all reviews as JSON","导出所有记录为 JSON"),()=>exportFile(rows),"quiet")) :
           wrap("card stack",element("h3","",t("Start with one paper","从一篇论文开始")),
             text(t("Switch to Blind, then choose Blind review beside a paper title.",
-              "切换到「盲读」，点击论文标题旁的「盲读初评」。"))));
+              "切换到「盲读」，点击论文旁的初评按钮。"))),
+        wrap("stack rail",rows.length && stats,weekly()));
     };
     return {host, floating, notebook, review, close, isOpen: () => dialog.open, showError};
   }
-  globalThis.BlindUI = Object.freeze({create, makeTrigger, watchTheme});
+  globalThis.BlindUI = Object.freeze({create, makeTrigger, profileHeader, watchTheme});
 })();
 
 ;
@@ -948,12 +985,13 @@
   const sites = globalThis.BlindSites;
   const { t } = M;
   let enabled = false, frame = 0, screen, observer, ready = false;
-  let theme = "system";
+  let theme = "system", profileBar;
   let previousURL = location.href;
   const entries = new Map();
   const applyTheme = value => {
     theme = value;
     if (screen) screen.host.dataset.venueTheme = theme;
+    if (profileBar) profileBar.host.dataset.venueTheme = theme;
     for (const item of entries.values()) item.host.dataset.venueTheme = theme;
   };
   const valid = p => enabled && p.root.isConnected && entries.get(p.root)?.paper === p;
@@ -963,10 +1001,25 @@
       .map(el => el.textContent.trim()).filter(Boolean).join(" · ");
     return {title:p.title,url:p.url,source:p.source,rank};
   };
-  const reveal = (p, show) => {
+  const setRevealed = (p, show) => {
     if (!valid(p)) return;
     p.root.toggleAttribute("data-bs-revealed",show);
     entries.get(p.root).label(show,p.title);
+  };
+  const refreshProfile = () => {
+    const table = profileBar?.table;
+    if (!table?.isConnected) return;
+    profileBar.update(table.querySelectorAll(".gsc_a_tr").length, !!table.querySelector(".gsc_a_tr[data-bs-revealed]"));
+  };
+  const reveal = (p, show) => {
+    setRevealed(p,show);
+    refreshProfile();
+  };
+  const hideAll = () => {
+    for (const {paper} of entries.values()) {
+      if (paper.root.hasAttribute("data-bs-revealed")) setRevealed(paper,false);
+    }
+    refreshProfile();
   };
   const apply = mode => {
     enabled = mode === "blind";
@@ -974,7 +1027,7 @@
     if (!ready) return;
     if (enabled) {
       observer.observe(document.documentElement, {subtree:true, childList:true, characterData:true,
-        attributeFilter:["class","href","hidden","aria-hidden","data-key","id","style"]});
+        attributeFilter:["class","href","hidden","aria-hidden","data-key","data-tab","id","style"]});
       scan();
     } else {
       observer.disconnect();
@@ -982,6 +1035,8 @@
       frame = 0;
       if (screen.isOpen()) screen.close();
       for (const [root, item] of entries) forget(root,item);
+      profileBar?.host.remove();
+      profileBar = null;
       screen.floating.hidden = true;
       screen.host.remove();
       sites.clear();
@@ -996,16 +1051,34 @@
     const host = document.createElement("span");
     host.setAttribute("data-blind-scholar","paper");
     host.dataset.venueTheme = theme;
-    host.style.cssText = "display:inline-block!important;vertical-align:middle!important;margin:3px 5px 3px 0!important;max-width:100%!important";
+    host.style.cssText = "display:inline-block!important;vertical-align:middle!important";
     const item = {host, paper:p};
     item.label = globalThis.BlindUI.makeTrigger(host, async () => {
       if (!valid(item.paper)) return;
       if (item.paper.root.hasAttribute("data-bs-revealed")) reveal(item.paper,false);
       else await screen.review(item.paper);
-    });
+    },p.root.matches("#gsc_a_t .gsc_a_tr"));
     item.label(false,p.title);
     entries.set(p.root,item);
     return item;
+  };
+
+  // Keep the original Scholar links and pagination working across mode changes.
+  const updateProfileBar = papers => {
+    const table = location.hostname === "scholar.google.com" &&
+      papers.find(p => p.root.matches(".gsc_a_tr"))?.root.closest("#gsc_a_t");
+    if (!table) {
+      profileBar?.host.remove();
+      profileBar = null;
+      return;
+    }
+    if (!profileBar) {
+      profileBar = globalThis.BlindUI.profileHeader(screen.notebook, hideAll);
+      profileBar.host.dataset.venueTheme = theme;
+    }
+    profileBar.table = table;
+    if (table.previousElementSibling !== profileBar.host) table.before(profileBar.host);
+    refreshProfile();
   };
 
   function scan() {
@@ -1028,10 +1101,12 @@
       }
       if (!item) item = attach(p);
       else Object.assign(item.paper,p);
+      item.host.toggleAttribute("data-inline-year", !!p.inlineYear);
       if (p.anchor.nextSibling !== item.host) p.anchor.after(item.host);
     }
     if (!screen.host.isConnected) document.body.append(screen.host);
-    screen.floating.hidden = !enabled || !(papers.length || result.extra.length);
+    updateProfileBar(papers);
+    screen.floating.hidden = !!profileBar || !(papers.length || result.extra.length);
     observer.takeRecords();
     return { enabled, count: result.papers.length,
       hidden: papers.filter(p => !p.root.hasAttribute("data-bs-revealed")).length };
@@ -1105,7 +1180,7 @@
           reply(true);
         }
         if (message.type === "blind:hide") {
-          for (const item of entries.values()) reveal(item.paper,false);
+          hideAll();
           if (screen.isOpen()) screen.close();
           reply(scan());
         }
@@ -1121,7 +1196,7 @@
   }
   if (["scholar.google.com", "dl.acm.org", "ieeexplore.ieee.org", "dblp.org", "dblp.uni-trier.de"].includes(location.hostname)) {
     const run = () => {
-      GM_addStyle(".ccf-lens-details {\n  display: inline-block;\n  box-sizing: border-box;\n  max-width: calc(100% - 0.7em);\n  margin-inline: 0.35em;\n  vertical-align: baseline;\n  color-scheme: light dark;\n  color: CanvasText;\n  font: 400 max(13px, 0.8125rem)/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  text-align: start;\n  white-space: normal;\n}\n\n.ccf-lens-details[data-venue-theme=\"light\"] { color-scheme: light; }\n.ccf-lens-details[data-venue-theme=\"dark\"] { color-scheme: dark; }\n\n.ccf-lens-details[open] {\n  vertical-align: text-top;\n}\n\n.ccf-lens-summary {\n  position: relative;\n  display: flex;\n  box-sizing: border-box;\n  min-height: 28px;\n  padding-inline-end: 1.6em;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.25em;\n  cursor: pointer;\n  list-style: none;\n}\n\n.ccf-lens-summary::-webkit-details-marker {\n  display: none;\n}\n\n.ccf-lens-summary:focus-visible {\n  outline: 2px solid Highlight;\n  outline-offset: 1px;\n  border-radius: 0.45em;\n  background: Canvas;\n}\n\n/* Keep the disclosure indicator visible even when a dark system uses a light site. */\n.ccf-lens-chevron {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  display: grid;\n  place-items: center;\n  width: 1.35em;\n  height: 1.35em;\n  border-radius: 50%;\n  background: Canvas;\n  color: CanvasText;\n}\n\n.ccf-lens-summary:hover .ccf-lens-chevron {\n  outline: 1px solid currentColor;\n}\n\n.ccf-lens-chevron::after {\n  content: \"\";\n  box-sizing: content-box;\n  width: 0.42em;\n  height: 0.42em;\n  border: solid currentColor;\n  border-width: 0 1.5px 1.5px 0;\n  transform: translateY(-0.12em) rotate(45deg);\n}\n\n.ccf-lens-details[open] > .ccf-lens-summary .ccf-lens-chevron::after {\n  transform: translateY(0.12em) rotate(225deg);\n}\n\n.ccf-lens-badge {\n  display: inline-block;\n  box-sizing: border-box;\n  max-width: 100%;\n  padding: 0.08em 0.55em;\n  border: 1px solid currentColor;\n  border-color: color-mix(in srgb, currentColor 45%, transparent);\n  border-radius: 999px;\n  background: var(--ccf-lens-background, Canvas);\n  color: var(--ccf-lens-color, CanvasText);\n  font-weight: 700;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-badge.ccf-lens-ambiguous {\n  color: CanvasText;\n  background: Canvas;\n  border: 1px dashed currentColor;\n  font-weight: 600;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list {\n  position: static;\n  box-sizing: border-box;\n  max-width: min(100%, 52em);\n  margin: 0.3em 0 0;\n  padding: 0.4em 0.55em 0.4em 1.7em;\n  border: 1px solid currentColor;\n  border-radius: 0.4em;\n  background: Canvas;\n  color: CanvasText;\n  list-style: disc outside;\n  text-align: start;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list > li {\n  display: list-item;\n  color: inherit;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list > li + li {\n  margin-top: 0.35em;\n}\n\n.ccf-lens-ccf-rank-a { --ccf-lens-color: #9c2118; --ccf-lens-background: #fff0ee; }\n.ccf-lens-ccf-rank-b { --ccf-lens-color: #843905; --ccf-lens-background: #fff2de; }\n.ccf-lens-ccf-rank-c { --ccf-lens-color: #055a3d; --ccf-lens-background: #e5f7ec; }\n.ccf-lens-core-rank-a-star { --ccf-lens-color: #5724c7; --ccf-lens-background: #f1eafd; }\n.ccf-lens-core-rank-a { --ccf-lens-color: #1447a8; --ccf-lens-background: #eaf2ff; }\n.ccf-lens-core-rank-b,\n.ccf-lens-core-rank-au-b { --ccf-lens-color: #07575f; --ccf-lens-background: #e4f6f7; }\n.ccf-lens-core-rank-c,\n.ccf-lens-core-rank-au-c { --ccf-lens-color: #3e495c; --ccf-lens-background: #eff2f6; }\n.ccf-lens-th-rank-a { --ccf-lens-color: #70281c; --ccf-lens-background: #fceee8; }\n.ccf-lens-th-rank-b { --ccf-lens-color: #861b55; --ccf-lens-background: #fcebf5; }\n\n.ccf-lens-ccf-rank-a { --ccf-lens-dark-color: #ffaaa2; --ccf-lens-dark-background: #401d1d; }\n.ccf-lens-ccf-rank-b { --ccf-lens-dark-color: #ffc776; --ccf-lens-dark-background: #3f290e; }\n.ccf-lens-ccf-rank-c { --ccf-lens-dark-color: #80e2af; --ccf-lens-dark-background: #123629; }\n.ccf-lens-core-rank-a-star { --ccf-lens-dark-color: #d2b9ff; --ccf-lens-dark-background: #30204b; }\n.ccf-lens-core-rank-a { --ccf-lens-dark-color: #a8c7ff; --ccf-lens-dark-background: #1b2e50; }\n.ccf-lens-core-rank-b,\n.ccf-lens-core-rank-au-b { --ccf-lens-dark-color: #90e3e7; --ccf-lens-dark-background: #15363c; }\n.ccf-lens-core-rank-c,\n.ccf-lens-core-rank-au-c { --ccf-lens-dark-color: #e0e5ef; --ccf-lens-dark-background: #2b3241; }\n.ccf-lens-th-rank-a { --ccf-lens-dark-color: #ffc1b2; --ccf-lens-dark-background: #41251f; }\n.ccf-lens-th-rank-b { --ccf-lens-dark-color: #ffb7dc; --ccf-lens-dark-background: #421c36; }\n\n.ccf-lens-details[data-venue-theme=\"dark\"] .ccf-lens-badge {\n  --ccf-lens-color: var(--ccf-lens-dark-color, CanvasText);\n  --ccf-lens-background: var(--ccf-lens-dark-background, Canvas);\n}\n\n@media (prefers-color-scheme: dark) {\n  .ccf-lens-details:not([data-venue-theme=\"light\"]) .ccf-lens-badge {\n    --ccf-lens-color: var(--ccf-lens-dark-color, CanvasText);\n    --ccf-lens-background: var(--ccf-lens-dark-background, Canvas);\n  }\n}\n\n@media (prefers-contrast: more), (forced-colors: active) {\n  .ccf-lens-details .ccf-lens-badge {\n    color: CanvasText;\n    background: Canvas;\n    border-color: currentColor;\n  }\n}\n");
+      GM_addStyle(".ccf-lens-details {\n  display: inline-block;\n  box-sizing: border-box;\n  max-width: calc(100% - 12px);\n  margin: 6px 0 3px;\n  margin-inline-start: 10px;\n  vertical-align: baseline;\n  color-scheme: light dark;\n  color: CanvasText;\n  font: 400 max(13px, 0.8125rem)/1.45 -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif;\n  text-align: start;\n  white-space: normal;\n}\n\n/* Scholar's venue is a separate line. Keep the rankings on the same\n   left edge as the title and leave breathing room below the citation. */\n.gsc_a_t > .ccf-lens-details, .gs_ri > .ccf-lens-details {\n  margin: 8px 0 4px;\n  max-width: 100%;\n}\n\n.ccf-lens-details[data-venue-theme=\"light\"] { color-scheme: light; }\n.ccf-lens-details[data-venue-theme=\"dark\"] { color-scheme: dark; }\n\n.ccf-lens-details[open] {\n  vertical-align: text-top;\n}\n\n.ccf-lens-summary {\n  position: relative;\n  display: flex;\n  box-sizing: border-box;\n  min-height: 28px;\n  padding-inline-end: 1.6em;\n  align-items: center;\n  flex-wrap: wrap;\n  gap: 0.4em;\n  cursor: pointer;\n  list-style: none;\n}\n\n.ccf-lens-summary::-webkit-details-marker {\n  display: none;\n}\n\n.ccf-lens-summary:focus-visible {\n  outline: 2px solid Highlight;\n  outline-offset: 1px;\n  border-radius: 0.45em;\n  background: Canvas;\n}\n\n/* Keep the disclosure indicator visible even when a dark system uses a light site. */\n.ccf-lens-chevron {\n  position: absolute;\n  inset-inline-end: 0;\n  top: 50%;\n  transform: translateY(-50%);\n  display: grid;\n  place-items: center;\n  width: 1.35em;\n  height: 1.35em;\n  border-radius: 50%;\n  background: Canvas;\n  color: CanvasText;\n}\n\n.ccf-lens-summary:hover .ccf-lens-chevron {\n  outline: 1px solid currentColor;\n}\n\n.ccf-lens-chevron::after {\n  content: \"\";\n  box-sizing: content-box;\n  width: 0.42em;\n  height: 0.42em;\n  border: solid currentColor;\n  border-width: 0 1.5px 1.5px 0;\n  transform: translateY(-0.12em) rotate(45deg);\n}\n\n.ccf-lens-details[open] > .ccf-lens-summary .ccf-lens-chevron::after {\n  transform: translateY(0.12em) rotate(225deg);\n}\n\n.ccf-lens-badge {\n  display: inline-block;\n  box-sizing: border-box;\n  max-width: 100%;\n  padding: 0.08em 0.55em;\n  border: 1px solid currentColor;\n  border-color: color-mix(in srgb, currentColor 45%, transparent);\n  border-radius: 999px;\n  background: var(--ccf-lens-background, Canvas);\n  color: var(--ccf-lens-color, CanvasText);\n  font-weight: 700;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-badge.ccf-lens-ambiguous {\n  color: CanvasText;\n  background: Canvas;\n  border: 1px dashed currentColor;\n  font-weight: 600;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list {\n  position: static;\n  box-sizing: border-box;\n  max-width: min(100%, 52em);\n  margin: 0.3em 0 0;\n  padding: 0.4em 0.55em 0.4em 1.7em;\n  border: 1px solid currentColor;\n  border-radius: 0.4em;\n  background: Canvas;\n  color: CanvasText;\n  list-style: disc outside;\n  text-align: start;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list > li {\n  display: list-item;\n  color: inherit;\n  white-space: normal;\n  overflow-wrap: anywhere;\n}\n\n.ccf-lens-details > .ccf-lens-rank-list > li + li {\n  margin-top: 0.35em;\n}\n\n.ccf-lens-ccf-rank-a { --ccf-lens-color: #9c2118; --ccf-lens-background: #fff0ee; }\n.ccf-lens-ccf-rank-b { --ccf-lens-color: #843905; --ccf-lens-background: #fff2de; }\n.ccf-lens-ccf-rank-c { --ccf-lens-color: #055a3d; --ccf-lens-background: #e5f7ec; }\n.ccf-lens-core-rank-a-star { --ccf-lens-color: #5724c7; --ccf-lens-background: #f1eafd; }\n.ccf-lens-core-rank-a { --ccf-lens-color: #1447a8; --ccf-lens-background: #eaf2ff; }\n.ccf-lens-core-rank-b,\n.ccf-lens-core-rank-au-b { --ccf-lens-color: #07575f; --ccf-lens-background: #e4f6f7; }\n.ccf-lens-core-rank-c,\n.ccf-lens-core-rank-au-c { --ccf-lens-color: #3e495c; --ccf-lens-background: #eff2f6; }\n.ccf-lens-th-rank-a { --ccf-lens-color: #70281c; --ccf-lens-background: #fceee8; }\n.ccf-lens-th-rank-b { --ccf-lens-color: #861b55; --ccf-lens-background: #fcebf5; }\n\n.ccf-lens-ccf-rank-a { --ccf-lens-dark-color: #ffaaa2; --ccf-lens-dark-background: #401d1d; }\n.ccf-lens-ccf-rank-b { --ccf-lens-dark-color: #ffc776; --ccf-lens-dark-background: #3f290e; }\n.ccf-lens-ccf-rank-c { --ccf-lens-dark-color: #80e2af; --ccf-lens-dark-background: #123629; }\n.ccf-lens-core-rank-a-star { --ccf-lens-dark-color: #d2b9ff; --ccf-lens-dark-background: #30204b; }\n.ccf-lens-core-rank-a { --ccf-lens-dark-color: #a8c7ff; --ccf-lens-dark-background: #1b2e50; }\n.ccf-lens-core-rank-b,\n.ccf-lens-core-rank-au-b { --ccf-lens-dark-color: #90e3e7; --ccf-lens-dark-background: #15363c; }\n.ccf-lens-core-rank-c,\n.ccf-lens-core-rank-au-c { --ccf-lens-dark-color: #e0e5ef; --ccf-lens-dark-background: #2b3241; }\n.ccf-lens-th-rank-a { --ccf-lens-dark-color: #ffc1b2; --ccf-lens-dark-background: #41251f; }\n.ccf-lens-th-rank-b { --ccf-lens-dark-color: #ffb7dc; --ccf-lens-dark-background: #421c36; }\n\n.ccf-lens-details[data-venue-theme=\"dark\"] .ccf-lens-badge {\n  --ccf-lens-color: var(--ccf-lens-dark-color, CanvasText);\n  --ccf-lens-background: var(--ccf-lens-dark-background, Canvas);\n}\n\n@media (prefers-color-scheme: dark) {\n  .ccf-lens-details:not([data-venue-theme=\"light\"]) .ccf-lens-badge {\n    --ccf-lens-color: var(--ccf-lens-dark-color, CanvasText);\n    --ccf-lens-background: var(--ccf-lens-dark-background, Canvas);\n  }\n}\n\n@media (prefers-contrast: more), (forced-colors: active) {\n  .ccf-lens-details .ccf-lens-badge {\n    color: CanvasText;\n    background: Canvas;\n    border-color: currentColor;\n  }\n}\n");
 
 // WebExtension/catalog.js
 // Generated only from the official CCF seventh-edition PDF.
@@ -1193,12 +1268,28 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
   const withoutHistory = (value) => value.replace(
     /\s*[（(](?:(?:was|previously|formerly|merged|amalgamation|changed|duplicate)\b|原).*$/iu, ""
   ).trim();
+  // PMLR and Scholar spell out editions, sometimes with a hyphen. The
+  // canonical name already folds that hyphen into a space. Strip only a
+  // leading ordinal so that the remaining venue still has to match.
+  const edition = new RegExp("^(?:the )?((?:ieee cvf|ieee acm|acm ieee|acm sig[a-z]+|ieee|acm) )?(?:" + [
+    String.raw`\d+(?:st|nd|rd|th)`,
+    "(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) )?" +
+      "(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)",
+    "tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth",
+    "twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth"
+  ].join("|") + ") ", "u");
   const proceedingsName = (key) => key
     .replace(/^(?:proceedings|proc) (?:of )?(?:the )?/u, "")
     .replace(/^(?:of|in) the /u, "")
-    .replace(/^(?:\d+(?:st|nd|rd|th)|twenty third) /u, "");
+    .replace(edition, "$1");
+
+  // Compare whole names after bibliographic normalization. Retain all
+  // colliding IDs instead of picking the first catalog to contain a name.
+  const variantKey = key => proceedingsName(key)
+    .replace(/^the /u, "").replace(/^annual /u, "");
 
   const names = new Map();
+  const variants = new Map();
   const abbreviations = new Map();
   const venues = new Map();
   const paths = new Map();
@@ -1216,7 +1307,9 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
     ["ieeesse", "sse"], ["usenixatc", "acmsigopsatc"], ["eg", "eurographics"],
     ["sigkdd", "kdd"], ["tomccap", "tomm"], ["acmwisec", "wisec"],
     ["ieeebigdata", "bigdata"], ["ieeecloud", "cloud"], ["speechcom", "specom"],
-    ["expertsystappl", "eswa"], ["itcsics", "itcs"]
+    ["expertsystappl", "eswa"], ["itcsics", "itcs"],
+    ["usenix", "acmsigopsatc"], ["jstrategicinfsys", "jsis"],
+    ["computer speech language", "computer speech and language"]
   ]);
   const identity = (entry) => {
     const key = canonicalAbbreviation(primary(entry));
@@ -1227,7 +1320,7 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
     if (["cc", "sec", "isc", "gi", "ace", "iccsa", "icec", "ie"].includes(key)) {
       return name;
     }
-    return equivalentKeys.get(key) || key || name;
+    return equivalentKeys.get(key || name) || key || name;
   };
 
   const dblpPath = (href) => String(href ?? "").match(
@@ -1237,7 +1330,9 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
   const addName = (value, id) => {
     const name = canonicalName(value);
     add(names, name, id);
-    const tokens = proceedingsName(name).split(" ");
+    const variant = variantKey(name);
+    if (variant.length >= 12) add(variants, variant, id);
+    const tokens = variant.split(" ");
     // Register whole-word prefixes once. An ambiguous prefix stays ambiguous
     // even if a particular ranking happens to list only one of the venues.
     for (let i = 3; i <= tokens.length; i++) {
@@ -1273,16 +1368,55 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
   // Only verified alternatives. A parenthesized acronym alone cannot establish
   // that an unfamiliar proceedings title belongs to a main conference.
   const alternativeNames = {
+    "conference:colt": ["Annual Conference on Learning Theory", "Conference on Computational Learning Theory"],
     "conference:cvpr": [
       "Computer Vision and Pattern Recognition",
       "Conference on Computer Vision and Pattern Recognition",
-      "IEEE/CVF Conference on Computer Vision and Pattern Recognition"
+      "IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+      "IEEE Computer Society Conference on Computer Vision and Pattern Recognition"
     ],
     "conference:iccv": ["IEEE/CVF International Conference on Computer Vision"],
     "conference:infocom": ["IEEE INFOCOM - IEEE Conference on Computer Communications"],
     "conference:neurips": ["Neural Information Processing Systems", "Advances in Neural Information Processing Systems"],
-    "conference:chi": ["CHI Conference on Human Factors in Computing Systems", "ACM CHI Conference on Human Factors in Computing Systems"],
-    "conference:www": ["The ACM Web Conference", "ACM Web Conference"],
+    "conference:chi": ["CHI Conference on Human Factors in Computing Systems", "ACM CHI Conference on Human Factors in Computing Systems",
+      "SIGCHI Conference on Human Factors in Computing Systems"],
+    "conference:cikm": ["ACM Conference on Information and Knowledge Management"],
+    "conference:sensys": ["International Conference on Embedded Networked Sensor Systems"],
+    "conference:hpdc": ["IEEE International Symposium on High Performance Distributed Computing"],
+    "conference:siggraph": ["ACM SIGGRAPH Conference Papers", "ACM SIGGRAPH Papers", "ACM SIGGRAPH Conference Proceedings"],
+    "conference:siggrapha": ["SIGGRAPH Asia Conference", "SIGGRAPH Asia Conference Papers"],
+    "conference:asplos": ["ACM International Conference on Architectural Support for Programming Languages and Operating Systems"],
+    "conference:ipdps": ["IEEE International Symposium on Parallel and Distributed Processing"],
+    "conference:hotnets": ["ACM Workshop on Hot Topics in Networks"],
+    "conference:hotstorage": ["USENIX Workshop on Hot Topics in Storage and File Systems"],
+    "conference:imc": ["ACM SIGCOMM Conference on Internet Measurement"],
+    "conference:ndss": ["Network & Distributed System Security Symposium"],
+    "conference:ec": ["ACM Conference on Electronic Commerce"],
+    "conference:fc": ["International Conference on Financial Cryptography and Data Security"],
+    "conference:acmsigopsatc": ["USENIX ATC, General Track"],
+    "conference:www": ["The ACM Web Conference", "ACM Web Conference", "International Conference on World Wide Web"],
+    "conference:sigmod": [
+      "ACM SIGMOD International Conference on Management of Data",
+      "ACM International Conference on Management of Data", "International Conference on Management of Data"
+    ],
+    "conference:pods": ["ACM SIGACT-SIGMOD-SIGART Symposium on Principles of Database Systems",
+      "ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems"],
+    "conference:sigcomm": ["ACM SIGCOMM Conference", "ACM SIGCOMM Conference on Data Communication",
+      "ACM SIGCOMM Conference on SIGCOMM", "Conference of the ACM Special Interest Group on Data Communication"],
+    "conference:ccs": ["ACM SIGSAC Conference on Computer and Communications Security"],
+    "conference:nsdi": ["USENIX Symposium on Networked Systems Design and Implementation",
+      "Symposium on Networked Systems Design and Implementation"],
+    "conference:mobicom": ["International Conference on Mobile Computing and Networking"],
+    "conference:icfp": ["ACM SIGPLAN International Conference on Functional Programming"],
+    "conference:icse": ["IEEE/ACM International Conference on Software Engineering", "ACM/IEEE International Conference on Software Engineering"],
+    "conference:ase": ["IEEE/ACM International Conference on Automated Software Engineering", "ACM/IEEE International Conference on Automated Software Engineering"],
+    "conference:fse-software": ["ACM Joint Meeting on European Software Engineering Conference and Symposium on the Foundations of Software Engineering",
+      "ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering",
+      "Joint Meeting on Foundations of Software Engineering", "ACM SIGSOFT International Symposium on Foundations of Software Engineering"],
+    "conference:msr": ["International Conference on Mining Software Repositories"],
+    "conference:rss": ["Robotics: Science and Systems"],
+    "conference:naacl": ["Conference of the North American Chapter of the Association for Computational Linguistics"],
+    "conference:focs": ["Symposium on Foundations of Computer Science"],
     "conference:secon": ["Annual IEEE International Conference on Sensing Communication and Networking"],
     "conference:sigmetrics": ["Proceedings of the ACM on Measurement and Analysis of Computing Systems"],
     "conference:kdd": ["ACM SIGKDD International Conference on Knowledge Discovery and Data Mining"],
@@ -1306,11 +1440,17 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
   add(abbreviations, "esecfse", "conference:fse-software");
 
   const cleanVenue = (text) => text.normalize("NFKC")
+    .replace(/[−–—]/gu, "-")
     .replace(/^[\s.…·]+|[\s.…·]+$/gu, "")
     .replace(/^(?:19|20)\d{2}\s+/u, "")
-    .replace(/[,;]\s*(?:19|20)\d{2}\s*(?:[,;].*)?$/u, "")
-    .replace(/\s+\d+\s*(?:\(\d+\))?\s*,\s*\d+(?:\s*[-–—]\s*\d+)?\s*$/u, "")
-    .replace(/,\s*\d+(?:\s*[-–—]\s*\d+)?\s*$/u, "")
+    // Scholar appends a mobile-only year even after a truncation mark.
+    // Strip numeric tails only. A textual suffix can designate another track.
+    .replace(/[,;]\s*(?:19|20)\d{2}$/u, "")
+    .replace(/[,;]\s*(?:19|20)\d{2}(?=,\s*\d+(?:\s*-\s*\d+)?$)/u, "")
+    .replace(/\s+\d+\s*(?:\(\d+(?:\s*-\s*\d+)?\))?\s*,\s*\d+(?:\s*-\s*\d+)?$/u, "")
+    .replace(/\s*(?:…|\.{3})$/u, "")
+    .replace(/,\s*(?:\d+:)?\d+(?:\s*-\s*(?:\d+:)?\d+)?\s*$/u, "")
+    .replace(/\s*(?:…|\.{3})$/u, "")
     .replace(/\s*\(\s*(?:long paper|spotlight|highlight)\s*\)/iu, "")
     .replace(/\s+(?:19|20)\d{2}$/u, "")
     .trim();
@@ -1337,11 +1477,26 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
   const named = (value) => {
     const key = canonicalName(value);
     const normalized = proceedingsName(key);
-    return names.get(key) ?? names.get(normalized) ?? names.get(normalized.replace(/^ieee(?: cvf)? /, ""));
+    return names.get(key) ?? names.get(normalized) ?? variants.get(variantKey(key)) ??
+      names.get(normalized.replace(/^ieee(?: cvf)? /, ""));
   };
+  // The catalog may only contain one continuation for boilerplate shared
+  // with unlisted events. Do not treat those prefixes as evidence.
+  const prefixMatches = (value) => {
+    const prefix = variantKey(canonicalName(value));
+    if (/(?:\badvances in|special interest group on|sigsoft international symposium on|symposium on empirical software)$/u.test(prefix)) return;
+    return prefixes.get(prefix);
+  };
+  const eventCode = suffix => abbreviations.get(canonicalAbbreviation(suffix.replace(/(?:['’]|\s)\d{2}$/u, "")));
 
   const resolveText = (raw, scholar) => {
+    if (/^ACL\s+(?:[2-9]|\d{2,3})\s*,/iu.test(raw)) return [];
     const candidate = cleanVenue(raw);
+    const truncated = scholar && /(?:…|\.{3})/u.test(raw);
+    // The visible text can be a complete name AND the beginning of a
+    // different one. In that case the ellipsis invalidates exact matching.
+    if (truncated && prefixMatches(candidate)?.size > 1) return [];
+    if (scholar && /^(?:usenix|image)$/iu.test(candidate)) return [];
     // Check the complete input before removing bibliographic metadata.
     // "..., 2025, Short Papers" must not be reduced to the main venue.
     if (isSecondaryTrack(raw) && !isSecondaryTrack(candidate)) return [];
@@ -1351,10 +1506,14 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
 
     // Independently ranked workshops are allowed by exact name, including
     // a corroborating acronym, before excluding secondary tracks.
-    const qualified = candidate.match(/^(.+?)\s*\(([^()]+)\)$/u);
+    // Google Scholar can cut off a closing parenthesis or the two-digit
+    // event year. Require the complete name AND a matching acronym.
+    const qualified = candidate.match(/^(.+?)\s*\(([^()]+)\)$/u) ||
+      (truncated && candidate.match(/^(.+?)\s*\(([^()]+)$/u));
     if (qualified) {
-      const ids = intersect(names.get(canonicalName(qualified[1])),
-        abbreviations.get(canonicalAbbreviation(qualified[2])));
+      const stem = canonicalName(qualified[1]);
+      const ids = intersect(names.get(stem) ?? names.get(proceedingsName(stem)),
+        eventCode(qualified[2]));
       if (ids.length) return ids;
     }
     if (isSecondaryTrack(raw)) return [];
@@ -1363,6 +1522,13 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
     // e.g. "… Systems 7 (3 …, 2023". Require a complete venue name before
     // the numeric suffix. Never turn short labels like "ACL 2" into a match.
     if (scholar) {
+      // Some journals use e.g. 8 (OOPSLA2) as an issue. Never promote an
+      // issue label, a preprint or an abbreviated title to a conference.
+      const issue = candidate.match(/^(.+?)\s+\d{1,4}(?:\s*\((?:\d+(?:\s*-\s*\d+)?|[a-z][a-z0-9-]*)\))?$/iu);
+      if (issue) {
+        const journal = names.get(canonicalName(issue[1]));
+        if (journal && [...journal].every(id => id.startsWith("journal:"))) return [...journal];
+      }
       const volume = candidate.match(/^(.{20,}?)\s+\d{1,3}(?:\s*\(\d{1,3}\)?)?(?:,\s*\d+(?:[-–—]\d*)?)?\s*(?:\.{3}|…)?$/u);
       if (volume) {
         const full = named(volume[1]);
@@ -1370,11 +1536,11 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
       }
     }
 
-    // ACM DL prefixes the proceedings name with a conference code and year.
-    const acm = candidate.match(/^([\w&/ .-]+?)\s*['’](\d{2})\s*:\s*(.+)$/u);
-    if (acm) {
-      const label = abbreviations.get(canonicalAbbreviation(acm[1]));
-      return intersect(named(acm[3]), label);
+    // ACM DL and Scholar can put a code/year before the proceedings name.
+    const branded = candidate.match(/^([\w&/ .-]+?)(?:\s*['’]\d{2}|\s+(?:19|20)\d{2})\s*:\s*(.+)$/u);
+    if (branded) {
+      const label = abbreviations.get(canonicalAbbreviation(branded[1]));
+      return intersect(named(branded[2]) ?? (truncated ? prefixMatches(branded[2]) : null), label);
     }
 
     const direct = named(candidate);
@@ -1386,7 +1552,7 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
         if (/^ACL$/i.test(stem) && suffix !== "1") return [];
         return [...(abbreviations.get(canonicalAbbreviation(stem)) ?? [])];
       }
-      return intersect(named(stem), abbreviations.get(canonicalAbbreviation(suffix)));
+      return intersect(named(stem), eventCode(suffix));
     }
 
     const short = canonicalAbbreviation(candidate.replace(/['’]\d{2}$/u, ""));
@@ -1394,9 +1560,8 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
       abbreviations.get(canonicalAbbreviation(candidate.replace(/^ACM\s+/iu, "")));
     if (acronym) return [...acronym];
 
-    if (scholar && /(?:…|\.{3})/u.test(raw)) {
-      const prefix = proceedingsName(canonicalName(candidate));
-      const possible = prefixes.get(prefix);
+    if (truncated) {
+      const possible = prefixMatches(candidate);
       if (possible?.size === 1) return [...possible];
     }
     return [];
@@ -1438,7 +1603,8 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
 
   const findRankings = (rawText, scholar = false, context = {}) => {
     const ids = resolve(String(rawText ?? "").trim(), scholar, context).filter(id => venues.has(id));
-    const result = { ccf: [], core: [], th: [], ambiguous: ids.length > 1 };
+    const result = { ccf: [], core: [], th: [], ambiguous: ids.length > 1,
+      truncated: scholar && /(?:…|\.{3})/u.test(rawText) };
     for (const id of ids) {
       for (const key of Object.keys(catalogs)) result[key].push(...venues.get(id)[key]);
     }
@@ -1490,6 +1656,12 @@ globalThis.THCPLLensCatalog = {"metadata":{"name":"清华大学计算机学科�
     summary.className = "ccf-lens-summary";
     const list = document.createElement("ul");
     list.className = "ccf-lens-rank-list";
+    if (rankings.truncated) {
+      const note = document.createElement("li");
+      note.textContent = chinese ? "Scholar 省略了部分信息，请在论文详情中核对出处。" :
+        "Scholar shortened this listing. Check the full venue in the paper details.";
+      list.append(note);
+    }
     const labels = [];
     const badge = (label, style) => {
       const span = document.createElement("span");

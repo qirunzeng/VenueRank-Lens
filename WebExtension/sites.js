@@ -97,7 +97,7 @@
         extra.push(node);
       }
     };
-    const paper = (root, titleNode, { anchor, link, abstract, fields, source } = {}) => {
+    const paper = (root, titleNode, { anchor, link, abstract, fields, source, inlineYear } = {}) => {
       if (!root || !titleNode || seen.has(root) || titleNode.closest("[hidden], [aria-hidden='true']")) return;
       if (titleNode.checkVisibility && !titleNode.checkVisibility({ checkVisibilityCSS: true })) return;
       const title = isArxiv ? text(titleNode).replace(/^Title:\s*/iu, "") : text(titleNode);
@@ -119,7 +119,7 @@
       const target = link ?? titleNode.closest("a[href]") ?? titleNode.querySelector("a[href]");
       const url = directURL(typeof target === "string" ? target : target?.getAttribute("href"));
       papers.push({
-        root, anchor, title, url,
+        root, anchor, title, url, inlineYear,
         abstract: text(abstract).replace(/^Abstract:\s*/iu, ""),
         source: source || [...parts].join(" · ")
       });
@@ -137,7 +137,16 @@
         });
       }
       for (const root of all(document, ".gsc_a_tr")) {
+        // Scholar may print the year in the venue, a mobile-only span and a
+        // dedicated column. Keep one copy in the journal and the revealed row.
+        const lines = all(root, ".gsc_a_t .gs_gray").map(text);
+        const year = text(root.querySelector(".gsc_a_y"));
+        const inlineYear = /^\d{4}$/u.test(year) && lines.at(-1)?.endsWith(", " + year);
+        const cited = text(root.querySelector(".gsc_a_c"));
+        const source = [...lines, !inlineYear && year,
+          cited && (globalThis.BlindModel?.zh ? "被引 " : "Cited by ") + cited].filter(Boolean).join(" · ");
         paper(root, root.querySelector(".gsc_a_at"), {
+          source, inlineYear,
           fields: ".gsc_a_t .gs_gray, .gsc_a_c, .gsc_a_y, .ccf-lens-details"
         });
       }

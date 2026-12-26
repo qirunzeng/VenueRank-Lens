@@ -46,3 +46,175 @@ html[data-bs-site^="dblp."]:not([data-bs-off])
   :is(cite.data, .entry cite):not([data-bs-revealed] *) > :is(.title, [itemprop="name"], a:has(.title), a[data-bs-mask]) {
   visibility: visible !important;
 }
+
+/* Separate the action from the paper link, including on sites where the
+   inline trigger wraps. A block heading needs vertical space, not an indent. */
+[data-blind-scholar="paper"] {
+  margin: 6px 4px 6px 12px !important;
+  max-width: calc(100% - 16px) !important;
+}
+:is(h1, h2, h3, h4, .gs_rt, .list-title, .issue-item__title) + [data-blind-scholar="paper"] {
+  margin: 8px 0 !important;
+}
+
+/* Collapse identifying chrome instead of leaving a blank profile or a
+   floating Follow button. Never apply these rules outside the article list. */
+html[data-bs-site="scholar.google.com"]:not([data-bs-off])
+body:has(.gsc_a_tr):not(:has(#gsc_bdy[data-tab]:not([data-tab="gsc_prf_t-art"]))) :is(
+  #gsc_prf, #gsc_prf_w, #gsc_rsb, .gsc_rsb, #gsc_prf_t_wrp, #gsc_a_sp,
+  #gsc_rsb_cit, #gsc_rsb_st, #gsc_rsb_co, #gsc_rsb_mnd,
+  #gsc_a_t thead, #gsc_lwp:has(#gsc_bpf_more:disabled):not(:has(#gsc_a_t))
+) { display: none !important; }
+
+/* Metadata remains measurable for the venue matcher. Removing it from
+   flow prevents differences in row height from disclosing a hidden rank. */
+html[data-bs-site="scholar.google.com"]:not([data-bs-off]) :is(
+  .gsc_a_tr:not([data-bs-revealed]) :is(.gs_gray, .ccf-lens-details),
+  .gs_ri:not([data-bs-revealed], [data-bs-revealed] *) > :is(.gs_a, .ccf-lens-details)
+) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+}
+
+html[data-bs-site="scholar.google.com"]:not([data-bs-off]) :is(#gsc_art, #gsc_lwp):has(#gsc_a_t) {
+  margin: 0 auto !important;
+  max-width: 884px !important;
+  width: calc(100% - 32px) !important;
+  padding: 0 !important;
+  text-align: start !important;
+}
+html[data-bs-site="scholar.google.com"]:not([data-bs-off]) #gsc_a_tw {
+  margin: 0 !important;
+  overflow: visible !important;
+  padding: 0 !important;
+}
+
+/* The header and the original table are siblings only during blind reading. */
+[data-blind-scholar="profile"] + #gsc_a_t {
+  color-scheme: light dark;
+  --bs-ink: #1b263a;
+  --bs-secondary: #58647a;
+  --bs-line: #e4e8ef;
+  --bs-paper: #fff;
+  --bs-link: #2856b5;
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  counter-reset: bs-item;
+  font: 400 14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  border-bottom: 1px solid var(--bs-line);
+  background: var(--bs-paper) !important;
+  border-radius: 0 0 14px 14px;
+}
+[data-blind-scholar="profile"][data-venue-theme="dark"] + #gsc_a_t {
+  color-scheme: dark;
+  --bs-ink: #edf1ff; --bs-secondary: #b2bad0; --bs-line: #343c4e;
+  --bs-paper: #191d2b; --bs-link: #b3ceff;
+}
+@media (prefers-color-scheme:dark) {
+  [data-blind-scholar="profile"][data-venue-theme="system"] + #gsc_a_t {
+    --bs-ink: #edf1ff; --bs-secondary: #b2bad0; --bs-line: #343c4e;
+    --bs-paper: #191d2b; --bs-link: #b3ceff;
+  }
+}
+[data-blind-scholar="profile"] + #gsc_a_t tbody { display: block !important; }
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr {
+  display: grid !important;
+  grid-template-columns: max-content max-content minmax(0,1fr);
+  column-gap: 18px;
+  counter-increment: bs-item;
+  padding: 17px 18px !important;
+  border-top: 1px solid var(--bs-line) !important;
+  background: transparent !important;
+  height: auto !important;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr > td {
+  border: none !important;
+  padding: 0 !important;
+  width: auto !important;
+  height: auto !important;
+  background: transparent !important;
+  text-align: start !important;
+  color: var(--bs-secondary) !important;
+  font: inherit !important;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr > .gsc_a_t {
+  display: grid !important;
+  grid-column: 1 / -1;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 18px;
+  row-gap: 3px;
+  position: relative;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_t::before {
+  content: counter(bs-item, decimal-leading-zero);
+  font-size: 13px;
+  color: var(--bs-secondary);
+  font-variant-numeric: tabular-nums;
+  grid-area: 1 / 1;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_at {
+  grid-area: 1 / 2;
+  color: var(--bs-ink) !important;
+  font: 550 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif !important;
+  overflow-wrap: anywhere;
+  text-decoration: none !important;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_at:is(:hover,:focus-visible) {
+  color: var(--bs-link) !important;
+  text-decoration: underline !important;
+  text-underline-offset: 3px;
+}
+[data-blind-scholar="profile"] + #gsc_a_t [data-blind-scholar="paper"] {
+  grid-area: 1 / 3;
+  margin: 0 !important;
+  max-width: 100% !important;
+  justify-self: end;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr:not([data-bs-revealed]) > :is(.gsc_a_c,.gsc_a_y) {
+  display: none !important;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] :is(.gs_gray, .ccf-lens-details) {
+  grid-column: 2 / -1;
+  overflow-wrap: anywhere;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .ccf-lens-details {
+  justify-self: start;
+  width: fit-content;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] :is(.gs_gray,.gsc_a_c a,.gsc_a_y span) {
+  color: var(--bs-secondary) !important;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_c {
+  display: flex !important;
+  align-items: baseline;
+  gap: 4px;
+  direction: ltr;
+  margin-inline-start: 44px;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed]:has(.gsc_a_y:not(:empty)) .gs_gray .gs_oph,
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed]:has([data-inline-year]) .gsc_a_y {
+  display: none !important;
+}
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_y span { display:inline !important; }
+[data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_c:not(:empty, :has(a:empty))::before { content: "Cited by "; }
+[data-blind-scholar="profile"]:lang(zh) + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_c:not(:empty, :has(a:empty))::before { content: "被引 "; }
+@media (max-width:600px) {
+  [data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr { padding: 14px 8px !important; }
+  [data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr > .gsc_a_t {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+  }
+  [data-blind-scholar="profile"] + #gsc_a_t .gsc_a_t::before { display:none; }
+  [data-blind-scholar="profile"] + #gsc_a_t .gsc_a_at { grid-column:1; font-size:15px !important; }
+  [data-blind-scholar="profile"] + #gsc_a_t [data-blind-scholar="paper"] { grid-column:2; }
+  [data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] :is(.gs_gray, .ccf-lens-details) { grid-column:1 / -1; }
+  [data-blind-scholar="profile"] + #gsc_a_t .gsc_a_tr[data-bs-revealed] .gsc_a_c { margin-inline-start:0; }
+}

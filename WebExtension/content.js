@@ -49,12 +49,28 @@
   const withoutHistory = (value) => value.replace(
     /\s*[（(](?:(?:was|previously|formerly|merged|amalgamation|changed|duplicate)\b|原).*$/iu, ""
   ).trim();
+  // PMLR and Scholar spell out editions, sometimes with a hyphen. The
+  // canonical name already folds that hyphen into a space. Strip only a
+  // leading ordinal so that the remaining venue still has to match.
+  const edition = new RegExp("^(?:the )?((?:ieee cvf|ieee acm|acm ieee|acm sig[a-z]+|ieee|acm) )?(?:" + [
+    String.raw`\d+(?:st|nd|rd|th)`,
+    "(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety) )?" +
+      "(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth)",
+    "tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth",
+    "twentieth|thirtieth|fortieth|fiftieth|sixtieth|seventieth|eightieth|ninetieth"
+  ].join("|") + ") ", "u");
   const proceedingsName = (key) => key
     .replace(/^(?:proceedings|proc) (?:of )?(?:the )?/u, "")
     .replace(/^(?:of|in) the /u, "")
-    .replace(/^(?:\d+(?:st|nd|rd|th)|twenty third) /u, "");
+    .replace(edition, "$1");
+
+  // Compare whole names after bibliographic normalization. Retain all
+  // colliding IDs instead of picking the first catalog to contain a name.
+  const variantKey = key => proceedingsName(key)
+    .replace(/^the /u, "").replace(/^annual /u, "");
 
   const names = new Map();
+  const variants = new Map();
   const abbreviations = new Map();
   const venues = new Map();
   const paths = new Map();
@@ -72,7 +88,9 @@
     ["ieeesse", "sse"], ["usenixatc", "acmsigopsatc"], ["eg", "eurographics"],
     ["sigkdd", "kdd"], ["tomccap", "tomm"], ["acmwisec", "wisec"],
     ["ieeebigdata", "bigdata"], ["ieeecloud", "cloud"], ["speechcom", "specom"],
-    ["expertsystappl", "eswa"], ["itcsics", "itcs"]
+    ["expertsystappl", "eswa"], ["itcsics", "itcs"],
+    ["usenix", "acmsigopsatc"], ["jstrategicinfsys", "jsis"],
+    ["computer speech language", "computer speech and language"]
   ]);
   const identity = (entry) => {
     const key = canonicalAbbreviation(primary(entry));
@@ -83,7 +101,7 @@
     if (["cc", "sec", "isc", "gi", "ace", "iccsa", "icec", "ie"].includes(key)) {
       return name;
     }
-    return equivalentKeys.get(key) || key || name;
+    return equivalentKeys.get(key || name) || key || name;
   };
 
   const dblpPath = (href) => String(href ?? "").match(
@@ -93,7 +111,9 @@
   const addName = (value, id) => {
     const name = canonicalName(value);
     add(names, name, id);
-    const tokens = proceedingsName(name).split(" ");
+    const variant = variantKey(name);
+    if (variant.length >= 12) add(variants, variant, id);
+    const tokens = variant.split(" ");
     // Register whole-word prefixes once. An ambiguous prefix stays ambiguous
     // even if a particular ranking happens to list only one of the venues.
     for (let i = 3; i <= tokens.length; i++) {
@@ -129,16 +149,55 @@
   // Only verified alternatives. A parenthesized acronym alone cannot establish
   // that an unfamiliar proceedings title belongs to a main conference.
   const alternativeNames = {
+    "conference:colt": ["Annual Conference on Learning Theory", "Conference on Computational Learning Theory"],
     "conference:cvpr": [
       "Computer Vision and Pattern Recognition",
       "Conference on Computer Vision and Pattern Recognition",
-      "IEEE/CVF Conference on Computer Vision and Pattern Recognition"
+      "IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+      "IEEE Computer Society Conference on Computer Vision and Pattern Recognition"
     ],
     "conference:iccv": ["IEEE/CVF International Conference on Computer Vision"],
     "conference:infocom": ["IEEE INFOCOM - IEEE Conference on Computer Communications"],
     "conference:neurips": ["Neural Information Processing Systems", "Advances in Neural Information Processing Systems"],
-    "conference:chi": ["CHI Conference on Human Factors in Computing Systems", "ACM CHI Conference on Human Factors in Computing Systems"],
-    "conference:www": ["The ACM Web Conference", "ACM Web Conference"],
+    "conference:chi": ["CHI Conference on Human Factors in Computing Systems", "ACM CHI Conference on Human Factors in Computing Systems",
+      "SIGCHI Conference on Human Factors in Computing Systems"],
+    "conference:cikm": ["ACM Conference on Information and Knowledge Management"],
+    "conference:sensys": ["International Conference on Embedded Networked Sensor Systems"],
+    "conference:hpdc": ["IEEE International Symposium on High Performance Distributed Computing"],
+    "conference:siggraph": ["ACM SIGGRAPH Conference Papers", "ACM SIGGRAPH Papers", "ACM SIGGRAPH Conference Proceedings"],
+    "conference:siggrapha": ["SIGGRAPH Asia Conference", "SIGGRAPH Asia Conference Papers"],
+    "conference:asplos": ["ACM International Conference on Architectural Support for Programming Languages and Operating Systems"],
+    "conference:ipdps": ["IEEE International Symposium on Parallel and Distributed Processing"],
+    "conference:hotnets": ["ACM Workshop on Hot Topics in Networks"],
+    "conference:hotstorage": ["USENIX Workshop on Hot Topics in Storage and File Systems"],
+    "conference:imc": ["ACM SIGCOMM Conference on Internet Measurement"],
+    "conference:ndss": ["Network & Distributed System Security Symposium"],
+    "conference:ec": ["ACM Conference on Electronic Commerce"],
+    "conference:fc": ["International Conference on Financial Cryptography and Data Security"],
+    "conference:acmsigopsatc": ["USENIX ATC, General Track"],
+    "conference:www": ["The ACM Web Conference", "ACM Web Conference", "International Conference on World Wide Web"],
+    "conference:sigmod": [
+      "ACM SIGMOD International Conference on Management of Data",
+      "ACM International Conference on Management of Data", "International Conference on Management of Data"
+    ],
+    "conference:pods": ["ACM SIGACT-SIGMOD-SIGART Symposium on Principles of Database Systems",
+      "ACM SIGMOD-SIGACT-SIGART Symposium on Principles of Database Systems"],
+    "conference:sigcomm": ["ACM SIGCOMM Conference", "ACM SIGCOMM Conference on Data Communication",
+      "ACM SIGCOMM Conference on SIGCOMM", "Conference of the ACM Special Interest Group on Data Communication"],
+    "conference:ccs": ["ACM SIGSAC Conference on Computer and Communications Security"],
+    "conference:nsdi": ["USENIX Symposium on Networked Systems Design and Implementation",
+      "Symposium on Networked Systems Design and Implementation"],
+    "conference:mobicom": ["International Conference on Mobile Computing and Networking"],
+    "conference:icfp": ["ACM SIGPLAN International Conference on Functional Programming"],
+    "conference:icse": ["IEEE/ACM International Conference on Software Engineering", "ACM/IEEE International Conference on Software Engineering"],
+    "conference:ase": ["IEEE/ACM International Conference on Automated Software Engineering", "ACM/IEEE International Conference on Automated Software Engineering"],
+    "conference:fse-software": ["ACM Joint Meeting on European Software Engineering Conference and Symposium on the Foundations of Software Engineering",
+      "ACM Joint European Software Engineering Conference and Symposium on the Foundations of Software Engineering",
+      "Joint Meeting on Foundations of Software Engineering", "ACM SIGSOFT International Symposium on Foundations of Software Engineering"],
+    "conference:msr": ["International Conference on Mining Software Repositories"],
+    "conference:rss": ["Robotics: Science and Systems"],
+    "conference:naacl": ["Conference of the North American Chapter of the Association for Computational Linguistics"],
+    "conference:focs": ["Symposium on Foundations of Computer Science"],
     "conference:secon": ["Annual IEEE International Conference on Sensing Communication and Networking"],
     "conference:sigmetrics": ["Proceedings of the ACM on Measurement and Analysis of Computing Systems"],
     "conference:kdd": ["ACM SIGKDD International Conference on Knowledge Discovery and Data Mining"],
@@ -162,11 +221,17 @@
   add(abbreviations, "esecfse", "conference:fse-software");
 
   const cleanVenue = (text) => text.normalize("NFKC")
+    .replace(/[−–—]/gu, "-")
     .replace(/^[\s.…·]+|[\s.…·]+$/gu, "")
     .replace(/^(?:19|20)\d{2}\s+/u, "")
-    .replace(/[,;]\s*(?:19|20)\d{2}\s*(?:[,;].*)?$/u, "")
-    .replace(/\s+\d+\s*(?:\(\d+\))?\s*,\s*\d+(?:\s*[-–—]\s*\d+)?\s*$/u, "")
-    .replace(/,\s*\d+(?:\s*[-–—]\s*\d+)?\s*$/u, "")
+    // Scholar appends a mobile-only year even after a truncation mark.
+    // Strip numeric tails only. A textual suffix can designate another track.
+    .replace(/[,;]\s*(?:19|20)\d{2}$/u, "")
+    .replace(/[,;]\s*(?:19|20)\d{2}(?=,\s*\d+(?:\s*-\s*\d+)?$)/u, "")
+    .replace(/\s+\d+\s*(?:\(\d+(?:\s*-\s*\d+)?\))?\s*,\s*\d+(?:\s*-\s*\d+)?$/u, "")
+    .replace(/\s*(?:…|\.{3})$/u, "")
+    .replace(/,\s*(?:\d+:)?\d+(?:\s*-\s*(?:\d+:)?\d+)?\s*$/u, "")
+    .replace(/\s*(?:…|\.{3})$/u, "")
     .replace(/\s*\(\s*(?:long paper|spotlight|highlight)\s*\)/iu, "")
     .replace(/\s+(?:19|20)\d{2}$/u, "")
     .trim();
@@ -193,11 +258,26 @@
   const named = (value) => {
     const key = canonicalName(value);
     const normalized = proceedingsName(key);
-    return names.get(key) ?? names.get(normalized) ?? names.get(normalized.replace(/^ieee(?: cvf)? /, ""));
+    return names.get(key) ?? names.get(normalized) ?? variants.get(variantKey(key)) ??
+      names.get(normalized.replace(/^ieee(?: cvf)? /, ""));
   };
+  // The catalog may only contain one continuation for boilerplate shared
+  // with unlisted events. Do not treat those prefixes as evidence.
+  const prefixMatches = (value) => {
+    const prefix = variantKey(canonicalName(value));
+    if (/(?:\badvances in|special interest group on|sigsoft international symposium on|symposium on empirical software)$/u.test(prefix)) return;
+    return prefixes.get(prefix);
+  };
+  const eventCode = suffix => abbreviations.get(canonicalAbbreviation(suffix.replace(/(?:['’]|\s)\d{2}$/u, "")));
 
   const resolveText = (raw, scholar) => {
+    if (/^ACL\s+(?:[2-9]|\d{2,3})\s*,/iu.test(raw)) return [];
     const candidate = cleanVenue(raw);
+    const truncated = scholar && /(?:…|\.{3})/u.test(raw);
+    // The visible text can be a complete name AND the beginning of a
+    // different one. In that case the ellipsis invalidates exact matching.
+    if (truncated && prefixMatches(candidate)?.size > 1) return [];
+    if (scholar && /^(?:usenix|image)$/iu.test(candidate)) return [];
     // Check the complete input before removing bibliographic metadata.
     // "..., 2025, Short Papers" must not be reduced to the main venue.
     if (isSecondaryTrack(raw) && !isSecondaryTrack(candidate)) return [];
@@ -207,10 +287,14 @@
 
     // Independently ranked workshops are allowed by exact name, including
     // a corroborating acronym, before excluding secondary tracks.
-    const qualified = candidate.match(/^(.+?)\s*\(([^()]+)\)$/u);
+    // Google Scholar can cut off a closing parenthesis or the two-digit
+    // event year. Require the complete name AND a matching acronym.
+    const qualified = candidate.match(/^(.+?)\s*\(([^()]+)\)$/u) ||
+      (truncated && candidate.match(/^(.+?)\s*\(([^()]+)$/u));
     if (qualified) {
-      const ids = intersect(names.get(canonicalName(qualified[1])),
-        abbreviations.get(canonicalAbbreviation(qualified[2])));
+      const stem = canonicalName(qualified[1]);
+      const ids = intersect(names.get(stem) ?? names.get(proceedingsName(stem)),
+        eventCode(qualified[2]));
       if (ids.length) return ids;
     }
     if (isSecondaryTrack(raw)) return [];
@@ -219,6 +303,13 @@
     // e.g. "… Systems 7 (3 …, 2023". Require a complete venue name before
     // the numeric suffix. Never turn short labels like "ACL 2" into a match.
     if (scholar) {
+      // Some journals use e.g. 8 (OOPSLA2) as an issue. Never promote an
+      // issue label, a preprint or an abbreviated title to a conference.
+      const issue = candidate.match(/^(.+?)\s+\d{1,4}(?:\s*\((?:\d+(?:\s*-\s*\d+)?|[a-z][a-z0-9-]*)\))?$/iu);
+      if (issue) {
+        const journal = names.get(canonicalName(issue[1]));
+        if (journal && [...journal].every(id => id.startsWith("journal:"))) return [...journal];
+      }
       const volume = candidate.match(/^(.{20,}?)\s+\d{1,3}(?:\s*\(\d{1,3}\)?)?(?:,\s*\d+(?:[-–—]\d*)?)?\s*(?:\.{3}|…)?$/u);
       if (volume) {
         const full = named(volume[1]);
@@ -226,11 +317,11 @@
       }
     }
 
-    // ACM DL prefixes the proceedings name with a conference code and year.
-    const acm = candidate.match(/^([\w&/ .-]+?)\s*['’](\d{2})\s*:\s*(.+)$/u);
-    if (acm) {
-      const label = abbreviations.get(canonicalAbbreviation(acm[1]));
-      return intersect(named(acm[3]), label);
+    // ACM DL and Scholar can put a code/year before the proceedings name.
+    const branded = candidate.match(/^([\w&/ .-]+?)(?:\s*['’]\d{2}|\s+(?:19|20)\d{2})\s*:\s*(.+)$/u);
+    if (branded) {
+      const label = abbreviations.get(canonicalAbbreviation(branded[1]));
+      return intersect(named(branded[2]) ?? (truncated ? prefixMatches(branded[2]) : null), label);
     }
 
     const direct = named(candidate);
@@ -242,7 +333,7 @@
         if (/^ACL$/i.test(stem) && suffix !== "1") return [];
         return [...(abbreviations.get(canonicalAbbreviation(stem)) ?? [])];
       }
-      return intersect(named(stem), abbreviations.get(canonicalAbbreviation(suffix)));
+      return intersect(named(stem), eventCode(suffix));
     }
 
     const short = canonicalAbbreviation(candidate.replace(/['’]\d{2}$/u, ""));
@@ -250,9 +341,8 @@
       abbreviations.get(canonicalAbbreviation(candidate.replace(/^ACM\s+/iu, "")));
     if (acronym) return [...acronym];
 
-    if (scholar && /(?:…|\.{3})/u.test(raw)) {
-      const prefix = proceedingsName(canonicalName(candidate));
-      const possible = prefixes.get(prefix);
+    if (truncated) {
+      const possible = prefixMatches(candidate);
       if (possible?.size === 1) return [...possible];
     }
     return [];
@@ -294,7 +384,8 @@
 
   const findRankings = (rawText, scholar = false, context = {}) => {
     const ids = resolve(String(rawText ?? "").trim(), scholar, context).filter(id => venues.has(id));
-    const result = { ccf: [], core: [], th: [], ambiguous: ids.length > 1 };
+    const result = { ccf: [], core: [], th: [], ambiguous: ids.length > 1,
+      truncated: scholar && /(?:…|\.{3})/u.test(rawText) };
     for (const id of ids) {
       for (const key of Object.keys(catalogs)) result[key].push(...venues.get(id)[key]);
     }
@@ -346,6 +437,12 @@
     summary.className = "ccf-lens-summary";
     const list = document.createElement("ul");
     list.className = "ccf-lens-rank-list";
+    if (rankings.truncated) {
+      const note = document.createElement("li");
+      note.textContent = chinese ? "Scholar 省略了部分信息，请在论文详情中核对出处。" :
+        "Scholar shortened this listing. Check the full venue in the paper details.";
+      list.append(note);
+    }
     const labels = [];
     const badge = (label, style) => {
       const span = document.createElement("span");

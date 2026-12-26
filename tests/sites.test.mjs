@@ -68,6 +68,8 @@ const cases = [
     async check({ one, count, flush, expect }) {
       expect(count(".gs_ri .ccf-lens-ambiguous") === 1, "one unconfirmed venue");
       expect(count(".gsc_a_t .ccf-lens-badge") === 3, "NeurIPS on profile");
+      expect(one(".gs_ri .ccf-lens-rank-list").textContent.includes("Scholar"), "explain abbreviated listings");
+      expect(!one(".gsc_a_t .ccf-lens-rank-list").textContent.includes("Scholar"), "no warning on complete profile text");
       one(".gs_rt a").setAttribute("href", "https://example.org/");
       one("#hide").style.display = "block";
       await flush();

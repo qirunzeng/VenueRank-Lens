@@ -1,14 +1,22 @@
 .ccf-lens-details {
   display: inline-block;
   box-sizing: border-box;
-  max-width: calc(100% - 0.7em);
-  margin-inline: 0.35em;
+  max-width: calc(100% - 12px);
+  margin: 6px 0 3px;
+  margin-inline-start: 10px;
   vertical-align: baseline;
   color-scheme: light dark;
   color: CanvasText;
   font: 400 max(13px, 0.8125rem)/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   text-align: start;
   white-space: normal;
+}
+
+/* Scholar's venue is a separate line. Keep the rankings on the same
+   left edge as the title and leave breathing room below the citation. */
+.gsc_a_t > .ccf-lens-details, .gs_ri > .ccf-lens-details {
+  margin: 8px 0 4px;
+  max-width: 100%;
 }
 
 .ccf-lens-details[data-venue-theme="light"] { color-scheme: light; }
@@ -26,7 +34,7 @@
   padding-inline-end: 1.6em;
   align-items: center;
   flex-wrap: wrap;
-  gap: 0.25em;
+  gap: 0.4em;
   cursor: pointer;
   list-style: none;
 }

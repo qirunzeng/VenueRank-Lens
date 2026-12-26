@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VenueRank Lens",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "在学术页面显示 CCF、ICORE、TH-CPL 等级，或切换盲读模式，先评价论文再揭晓作者、出处和引用信息。",
   "homepage_url": "https://github.com/qirunzeng/VenueRank-Lens",
   "permissions": [

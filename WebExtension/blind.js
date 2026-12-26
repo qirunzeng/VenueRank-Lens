@@ -4,12 +4,13 @@
   const sites = globalThis.BlindSites;
   const { t } = M;
   let enabled = false, frame = 0, screen, observer, ready = false;
-  let theme = "system";
+  let theme = "system", profileBar;
   let previousURL = location.href;
   const entries = new Map();
   const applyTheme = value => {
     theme = value;
     if (screen) screen.host.dataset.venueTheme = theme;
+    if (profileBar) profileBar.host.dataset.venueTheme = theme;
     for (const item of entries.values()) item.host.dataset.venueTheme = theme;
   };
   const valid = p => enabled && p.root.isConnected && entries.get(p.root)?.paper === p;
@@ -19,10 +20,25 @@
       .map(el => el.textContent.trim()).filter(Boolean).join(" · ");
     return {title:p.title,url:p.url,source:p.source,rank};
   };
-  const reveal = (p, show) => {
+  const setRevealed = (p, show) => {
     if (!valid(p)) return;
     p.root.toggleAttribute("data-bs-revealed",show);
     entries.get(p.root).label(show,p.title);
+  };
+  const refreshProfile = () => {
+    const table = profileBar?.table;
+    if (!table?.isConnected) return;
+    profileBar.update(table.querySelectorAll(".gsc_a_tr").length, !!table.querySelector(".gsc_a_tr[data-bs-revealed]"));
+  };
+  const reveal = (p, show) => {
+    setRevealed(p,show);
+    refreshProfile();
+  };
+  const hideAll = () => {
+    for (const {paper} of entries.values()) {
+      if (paper.root.hasAttribute("data-bs-revealed")) setRevealed(paper,false);
+    }
+    refreshProfile();
   };
   const apply = mode => {
     enabled = mode === "blind";
@@ -30,7 +46,7 @@
     if (!ready) return;
     if (enabled) {
       observer.observe(document.documentElement, {subtree:true, childList:true, characterData:true,
-        attributeFilter:["class","href","hidden","aria-hidden","data-key","id","style"]});
+        attributeFilter:["class","href","hidden","aria-hidden","data-key","data-tab","id","style"]});
       scan();
     } else {
       observer.disconnect();
@@ -38,6 +54,8 @@
       frame = 0;
       if (screen.isOpen()) screen.close();
       for (const [root, item] of entries) forget(root,item);
+      profileBar?.host.remove();
+      profileBar = null;
       screen.floating.hidden = true;
       screen.host.remove();
       sites.clear();
@@ -52,16 +70,34 @@
     const host = document.createElement("span");
     host.setAttribute("data-blind-scholar","paper");
     host.dataset.venueTheme = theme;
-    host.style.cssText = "display:inline-block!important;vertical-align:middle!important;margin:3px 5px 3px 0!important;max-width:100%!important";
+    host.style.cssText = "display:inline-block!important;vertical-align:middle!important";
     const item = {host, paper:p};
     item.label = globalThis.BlindUI.makeTrigger(host, async () => {
       if (!valid(item.paper)) return;
       if (item.paper.root.hasAttribute("data-bs-revealed")) reveal(item.paper,false);
       else await screen.review(item.paper);
-    });
+    },p.root.matches("#gsc_a_t .gsc_a_tr"));
     item.label(false,p.title);
     entries.set(p.root,item);
     return item;
+  };
+
+  // Keep the original Scholar links and pagination working across mode changes.
+  const updateProfileBar = papers => {
+    const table = location.hostname === "scholar.google.com" &&
+      papers.find(p => p.root.matches(".gsc_a_tr"))?.root.closest("#gsc_a_t");
+    if (!table) {
+      profileBar?.host.remove();
+      profileBar = null;
+      return;
+    }
+    if (!profileBar) {
+      profileBar = globalThis.BlindUI.profileHeader(screen.notebook, hideAll);
+      profileBar.host.dataset.venueTheme = theme;
+    }
+    profileBar.table = table;
+    if (table.previousElementSibling !== profileBar.host) table.before(profileBar.host);
+    refreshProfile();
   };
 
   function scan() {
@@ -84,10 +120,12 @@
       }
       if (!item) item = attach(p);
       else Object.assign(item.paper,p);
+      item.host.toggleAttribute("data-inline-year", !!p.inlineYear);
       if (p.anchor.nextSibling !== item.host) p.anchor.after(item.host);
     }
     if (!screen.host.isConnected) document.body.append(screen.host);
-    screen.floating.hidden = !enabled || !(papers.length || result.extra.length);
+    updateProfileBar(papers);
+    screen.floating.hidden = !!profileBar || !(papers.length || result.extra.length);
     observer.takeRecords();
     return { enabled, count: result.papers.length,
       hidden: papers.filter(p => !p.root.hasAttribute("data-bs-revealed")).length };
@@ -161,7 +199,7 @@
           reply(true);
         }
         if (message.type === "blind:hide") {
-          for (const item of entries.values()) reveal(item.paper,false);
+          hideAll();
           if (screen.isOpen()) screen.close();
           reply(scan());
         }

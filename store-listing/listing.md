@@ -22,7 +22,7 @@ Use one toolbar control to switch among three modes.
 • Blind. Read the title and available abstract with recognized author, affiliation, venue, rank, year and citation fields hidden. Rate the idea and reveal the source of one paper at a time. You can also reveal without saving. Blind reading additionally supports arXiv.
 • Off. Restore the original page and keep access to your reading journal.
 
-Your journal stores only reviews you choose to save. Revisit an idea six months later, record its influence on your work and compare your first impressions with your follow-ups. You can add a manual AI score, copy a weekly cross-field reading prompt, export your reviews as JSON or delete individual entries. No AI requests are sent.
+Your journal stores only reviews you choose to save. Revisit a paper anytime, record its influence on your work and compare your first impression with your follow-up. You can add a manual AI score, copy a weekly cross-field reading prompt, export your reviews as JSON or delete individual entries. No AI requests are sent.
 
 The interface supports English and Simplified Chinese, keyboard controls, and a choice of System, Light or Dark appearance. Matching and journal storage run locally. No account, analytics, advertising or remote code.
 

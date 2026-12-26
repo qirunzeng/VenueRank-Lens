@@ -20,18 +20,22 @@ Use the toolbar to change the mode across supported pages. Choose **System**, **
 
 This example shows six of the twenty records checked on [Jinhang Zuo’s public Google Scholar profile](https://scholar.google.com/citations?user=W3YHD10AAAAJ&hl=en) on December 21, 2026. Citation counts and results will change.
 
+### When a badge is missing
+
+Open the paper details to check the full venue. Scholar often cuts off proceedings names. The extension checks the full name, known alternative names and compatible abbreviations against the bundled catalogs. Where only a distinctive prefix remains, the details flag the shortened citation. Conflicting prefixes, unsupported tracks and preprints can remain unlabeled. The extension does not send your paper list to a lookup service.
+
 ## Blind reading and follow-ups
 
-1. Choose **Blind** and select **Blind review** beside a paper title. Rate the idea from 1 to 5. Optionally add a note, a field and an independent AI score you obtained yourself.
+1. Choose **Blind** and select **Review** on a Google Scholar profile or **Blind review** beside a paper title on other pages. Rate the idea from 1 to 5. Optionally add a note, a field and an independent AI score you obtained yourself.
 2. **Save & reveal** records the rating and shows the source for this paper. **Reveal without saving** skips the journal. **Hide again** restores the mask.
-3. Open **Reading journal** to search, delete or export reviews as JSON. Each entry is marked due six calendar months after saving. You can also revisit early, update a follow-up and record whether the work influenced your research. Your first rating stays unchanged.
+3. Select **Revisit** right after saving or anytime in **Reading journal**. You can update your follow-up and note whether the work influenced your research. Your first rating and notes stay unchanged. The journal also lets you search, delete or export reviews as JSON.
 4. Compare your initial and follow-up scores by field or available ranking. An optional prompt helps you ask an AI tool for cross-field reading ideas. You choose whether to copy it. There are no automatic AI calls or scheduled notifications.
 
 ![Blind review with an illustrative sample paper](store-listing/assets/02-review.png)
 
 Masking covers identifiable fields, with no editing of PDFs or article text. Site layouts, links, addresses, identifiers, page titles, abstracts, acknowledgments and references may still disclose clues. The tool cannot ensure anonymity. For journal entries, a supported article URL identifies the paper when possible. Otherwise the site and normalized title are used. Different versions of one paper may have separate entries, and equal titles on a site without stable links may share an entry. Use one edition per browser profile. The extension and userscript store their journals separately. Export before uninstalling.
 
-**中文使用指南**　只需安装一次。插件默认「显示等级」。在 Chrome 的扩展程序菜单里点击图钉即可让插件常驻工具栏。外观可选「跟随系统」「浅色」「深色」。切换到「盲读」后，点击标题旁的「盲读初评」，先记录判断再揭晓出处和可用的等级。也可以直接揭晓，不留记录。「关闭」会恢复网页，仍可查看本机阅读日志。日志支持半年回访、搜索、按领域和等级比较、导出及删除。arXiv 仅支持盲读。
+**中文使用指南**　只需安装一次。插件默认「显示等级」。在 Chrome 的扩展程序菜单里点击图钉即可让插件常驻工具栏。外观可选「跟随系统」「浅色」「深色」。切换到「盲读」后，在 Google Scholar 作者页点击论文右侧的「初评」，其他页面点击「盲读初评」。你可以先记录判断再揭晓出处和可用的等级，也可以直接揭晓，不留记录。保存后可立即回访，或随时在「阅读日志」查看、更新回访，初评和原笔记会保留。日志支持搜索、按领域和等级比较、导出及删除。「关闭」会恢复网页，仍可查看本机阅读日志。arXiv 仅支持盲读。
 
 If VenueRank Lens saves you time, consider [starring the repository](https://github.com/qirunzeng/VenueRank-Lens) so more researchers can find it.
 
@@ -126,6 +130,8 @@ node --check dist/ccf-lens.user.js
 Set `VENUE_RANK_CHROME` to a Chromium headless shell for offline site fixtures. For the packaged interaction tests, build first, install Playwright with its headless shell and set `BLIND_UI_TEST=1`. Use `BLIND_HEADLESS_SHELL` to select a local shell explicitly. These tests use temporary profiles, sample papers and test storage.
 
 The distribution builder produces separate Chrome and Edge store ZIPs plus a self-contained Tampermonkey userscript in `dist/`.
+
+To compare Scholar coverage, put one venue field per line in a local UTF-8 file. Omit titles, names and profile links. Run `node tools/audit_scholar.mjs venues.txt`, or add `--baseline path/to/previous/content.js` for a trusted prior matcher. Both versions use the current catalogs. The report counts changes in labeling and groups common misses. A higher count alone cannot establish that a label is correct.
 
 Store descriptions, permission justifications, and privacy declarations are maintained in [`store-listing/listing.md`](./store-listing/listing.md). See [`PRIVACY.md`](./PRIVACY.md) for the public privacy policy.
 
